@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rekenen">
+<meta name="theme-color" content="#ffd54a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Rekenen 1e leerjaar</title>
+<meta name="claude:search" content="Kindvriendelijke rekenapp voor het eerste leerjaar om getalbeelden tot 10 te herkennen en getallen tot 10 te splitsen. Spelletjes: deurtjes, flitskaartjes, splitshuisje, fotosplitsing (paren die samen een getal maken) en plus- en minsommen. Grote gekleurde knoppen, sterren als beloning, werkt op iPhone.">
+<style>
+:root{
+  --geel:#ffd54a;--oranje:#ff9f43;--blauw:#4a90e2;--groen:#2ecc71;--rood:#ff6b6b;--paars:#9b59b6;
+  --ink:#2d3047;--zacht:#0f4a2e;--kaart:#ffffff;--goud:#f5b700;--kerstrood:#d63031;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at top,#1d7a4b,#0b3a23 70%) fixed;background-color:#0b3a23;color:#fff;
+  font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.scherm{position:relative;z-index:1;display:none;flex-direction:column;min-height:100vh;min-height:100dvh;padding:12px 14px 20px;max-width:560px;margin:0 auto}
+.scherm.actief{display:flex}
+header.balk{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-height:48px}
+header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
+.rond{width:48px;height:48px;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 3px 0 #e6d9a8;font-size:24px;display:grid;place-items:center}
+.sterren{color:var(--ink);font-weight:800;font-size:18px;background:#fff;border-radius:24px;padding:8px 12px;box-shadow:0 3px 0 #e6d9a8;white-space:nowrap}
+/* Home */
+.titel{text-align:center;margin:6px 0 14px}
+.titel h1{font-size:30px;margin:0}
+.titel p{margin:4px 0 0;font-size:17px;opacity:.9}
+.titel h1{text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tegel{border-radius:22px;padding:16px 10px;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-size:19px;font-weight:800;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s}
+.tegel:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.tegel .ico{font-size:40px}
+.tegel{position:relative;border:3px solid rgba(255,255,255,.35)}
+.tegel .vink{position:absolute;top:-8px;right:-8px;width:42px;height:42px;border-radius:50%;background:#f5b700;color:#3b2a00;font-size:26px;font-weight:900;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.tegel .lint{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);color:#1e9e5a;font-size:14px;font-weight:900;padding:4px 0;border-radius:0 0 19px 19px}
+.tegel.gedaan small{visibility:hidden}
+.tegel.gedaan{box-shadow:0 0 0 4px #f5b700,0 5px 0 rgba(0,0,0,.18)}
+.tegel small{font-weight:600;font-size:13px;opacity:.9}
+.tegel.breed{grid-column:1/3;min-height:96px;flex-direction:row;gap:14px}
+.groep{grid-column:1/3;font-weight:800;font-size:15px;opacity:.8;margin:8px 4px -4px;text-transform:uppercase;letter-spacing:.06em}
+/* Getalbeelden */
+.gb{display:inline-grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;background:#fff;border-radius:10px;border:3px solid var(--ink)}
+.gb i{display:block;width:var(--d,22px);height:var(--d,22px);border-radius:50%}
+.gb i.v{background:var(--kl,#e74c3c)}
+.gb i.l{background:transparent;box-shadow:inset 0 0 0 2px #e3e3e3}
+.gb.paren{grid-template-columns:repeat(5,1fr);grid-auto-flow:column;grid-template-rows:1fr 1fr}
+.dob{display:inline-flex;gap:8px}
+.dob .vl{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:6px;background:#fff;border:3px solid var(--ink);border-radius:12px}
+.dob .vl i{display:block;width:var(--d,18px);height:var(--d,18px);border-radius:50%}
+.dob .vl i.v{background:var(--kl,#e74c3c)}
+.groot{--d:30px}
+.mid{--d:20px}
+.klein{--d:11px}
+.klein.mem{--d:14px}
+.klein.gb,.klein .vl{padding:3px;gap:2px;border-width:2px}
+.blok{display:inline-flex;gap:calc(var(--d,22px)*.7);padding:8px;background:#fff;border-radius:10px;border:3px solid var(--ink);align-items:flex-start}
+.blok .g4{display:grid;grid-template-columns:repeat(2,var(--d,22px));grid-template-rows:repeat(2,var(--d,22px));gap:calc(var(--d,22px)*.18)}
+.blok .g4 i{display:block;width:100%;height:100%;background:#111;border-radius:2px}
+.blok .g4 i.l{visibility:hidden}
+.klein.blok{padding:4px;border-width:2px}
+.mem.blok{border:0;background:transparent}
+/* Speelveld */
+.speel{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px}
+.vraag{font-size:22px;font-weight:800;text-align:center;margin:4px 0}
+.antwoorden{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}
+.ant{color:var(--ink);background:#fff;border-radius:16px;font-size:28px;font-weight:800;height:62px;box-shadow:0 4px 0 #d9cfa8}
+.ant:active{transform:translateY(2px);box-shadow:0 2px 0 #d9cfa8}
+.ant.goed{background:var(--groen);color:#fff}
+.ant.fout{background:var(--rood);color:#fff;animation:schud .35s}
+.ant.uit{opacity:.25;pointer-events:none}
+.voortgang{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.voortgang b{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.25)}
+.voortgang b.ok{background:var(--groen)}
+.voortgang b.nu{background:var(--goud);transform:scale(1.2)}
+@keyframes schud{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s}
+.keuzes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.keuze{color:var(--ink);background:#fff;border-radius:18px;min-width:70px;height:70px;font-size:28px;font-weight:800;box-shadow:0 4px 0 #d9cfa8;padding:0 14px}
+.keuze.klein{font-size:18px;min-width:100px}
+.uitleg{font-size:17px;text-align:center;opacity:.92;margin:0 10px}
+.knop{background:var(--blauw);color:#fff;font-size:22px;font-weight:800;border-radius:20px;padding:16px 28px;box-shadow:0 5px 0 #2f6db3}
+.knop:active{transform:translateY(3px);box-shadow:0 2px 0 #2f6db3}
+.knop.groen{background:var(--groen);box-shadow:0 5px 0 #1f9e55}
+/* Cadeautjes */
+.bal{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a80,#d63031 60%,#9e1f1f);display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.25);position:relative;margin-top:14px}
+.bal::before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:28px;height:16px;border-radius:4px;background:#f5b700}
+.bal span{font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.cadeaus{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.cadeauKaart{position:relative;background:#fff;border-radius:18px;min-height:120px;display:grid;place-items:center;padding:26px 6px 12px;border:5px solid var(--c);box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s,opacity .3s}
+.cadeauKaart:active{transform:translateY(3px)}
+.cadeauKaart .strik{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:44px;height:18px;background:var(--c);border-radius:0 0 12px 12px}
+.cadeauKaart.goed{background:#d6f5e3;border-color:#1e9e5a;transform:scale(1.05)}
+.cadeauKaart.fout{animation:schud .35s;background:#ffd2d2}
+.cadeauKaart.uit{opacity:.25;pointer-events:none}
+/* Deurtjes (oud) */
+.lift{background:#8fa3b8;border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;border:4px solid #5d7086}
+.deur{height:74px;border-radius:10px;background:#ececec;position:relative;overflow:hidden;font-size:34px;font-weight:800;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #c9c9c9}
+.deur::before,.deur::after{content:"";position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#cfd8e3,#e9eef4);transition:transform .35s;border:2px solid #9aa9ba}
+.deur::before{left:0}.deur::after{right:0}
+.deur.open::before{transform:translateX(-100%)}.deur.open::after{transform:translateX(100%)}
+.deur.goed{background:var(--groen);color:#fff}
+.deur.fout{background:#ffd2d2}
+/* Flits */
+.flitsvak{color:var(--ink);width:100%;min-height:150px;display:grid;place-items:center;background:#fff;border-radius:22px;box-shadow:0 4px 0 #e6d9a8}
+.puzzel{position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;box-shadow:0 4px 0 #e6d9a8}
+.puzzel .foto{position:absolute;inset:0}
+.puzzel .stukken{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.puzzel .stukken div{background:#c0392b;border:2px solid #f5b700;transition:opacity .5s,transform .5s;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:800}
+.puzzel .stukken div.weg{opacity:0;transform:scale(.6)}
+/* Splitshuis */
+.huis{display:flex;flex-direction:column;align-items:center}
+.dak{width:0;height:0;border-left:120px solid transparent;border-right:120px solid transparent;border-bottom:80px solid var(--rood);position:relative}
+.dak span{position:absolute;left:-30px;top:30px;width:60px;text-align:center;color:#fff;font-size:40px;font-weight:900}
+.kamers{color:var(--ink);display:grid;grid-template-columns:1fr 1fr;width:220px;border:4px solid var(--ink);border-top:0;background:#fff}
+.kamer{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 4px;font-size:44px;font-weight:900}
+.kamer:first-child{border-right:4px solid var(--ink)}
+.kamer .q{color:var(--oranje)}
+/* Memory/fotosplitsing */
+.foto svg{display:block}
+.fotoveld{position:relative;width:100%;aspect-ratio:1;border-radius:18px;overflow:hidden;box-shadow:0 4px 0 #e6d9a8}
+.fotoveld .foto{position:absolute;inset:0}
+.raster{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+.vak{color:var(--ink);background:#ffe27a;border:2px solid #e0b72f;display:grid;place-items:center;font-size:34px;font-weight:900;transition:opacity .45s,background .2s}
+.vak.sel{background:#ffeaa0;box-shadow:inset 0 0 0 5px var(--blauw)}
+.vak.weg{opacity:0;pointer-events:none}
+.vak.fout{background:#ffc7c7;animation:schud .35s}
+/* Sommen */
+.som{color:var(--ink);font-size:54px;font-weight:900;background:#fff;border-radius:22px;padding:14px 24px;box-shadow:0 4px 0 #e6d9a8;text-align:center;min-width:80%}
+.som .q{color:var(--oranje)}
+.hulp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+/* Einde */
+.einde{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.einde .groteSter{font-size:90px}
+.einde h2{font-size:34px;margin:0}
+/* Instellingen */
+.inst{color:var(--ink);background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 3px 0 #e6d9a8}
+.inst h3{margin:0 0 10px;font-size:18px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:#f3eed8;border-radius:12px;padding:10px 14px;font-size:17px;font-weight:700}
+.seg button.aan{background:var(--blauw);color:#fff}
+.voorbeeld{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* Kerst */
+.sneeuwval{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sneeuwval i{position:absolute;top:-30px;color:#fff;opacity:.7;font-style:normal;animation:sneeuw linear infinite}
+@keyframes sneeuw{to{transform:translateY(110vh) translateX(30px) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sneeuwval{display:none}}
+.slinger{height:22px;margin:-4px -14px 6px;background:radial-gradient(circle at 12px 6px,#ffd54a 4px,transparent 5px) 0 0/48px 22px,radial-gradient(circle at 36px 10px,#ff4d4d 4px,transparent 5px) 0 0/48px 22px,linear-gradient(#1b6b3f,#1b6b3f) 0 4px/100% 3px no-repeat}
+.ouder{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border-radius:16px;padding:8px 10px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}
+.ouder span{font-weight:800;font-size:15px;flex-basis:100%;text-align:center}
+.ouder button{width:46px;height:42px;border-radius:12px;background:rgba(255,255,255,.9);color:var(--ink);font-size:19px;font-weight:800}
+.ouder button.mix{width:auto;flex-basis:100%;margin-top:4px;font-size:16px;padding:0 12px}
+.ouder button.aan{background:var(--goud);color:#3b2a00;box-shadow:inset 0 0 0 3px #fff}
+.dagtaak{background:#fff;color:var(--ink);border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:0 4px 0 rgba(0,0,0,.2);display:block}
+.dagtaak .kop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dagtaak .cad{font-size:40px;line-height:1}
+.dagtaak b{display:block;font-size:18px}
+.dagtaak small{font-size:14px;opacity:.75}
+.dagtaak .balk5{height:12px;border-radius:6px;background:#eee;overflow:hidden;margin-top:6px}
+.dagtaak .balk5 span{display:block;height:100%;background:linear-gradient(90deg,#1e9e5a,#5fd38d);border-radius:6px;transition:width .4s}
+.dagtaak .bol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dagtaak .bol i{font-style:normal;border-radius:14px;background:#f1f1f1;border:2px dashed #c9c9c9;display:flex;flex-direction:column;align-items:center;padding:6px 2px;font-size:24px;position:relative}
+.dagtaak .bol i em{font-style:normal;font-size:11px;font-weight:700;margin-top:2px;opacity:.7;white-space:nowrap}
+.dagtaak .bol i.ok{background:#1e9e5a;border:2px solid #1e9e5a;color:#fff}
+.dagtaak .bol i.ok em{opacity:1}
+.dagtaak .bol i.ok::after{content:"✓";position:absolute;top:-8px;right:-6px;width:24px;height:24px;border-radius:50%;background:#f5b700;color:#3b2a00;font-size:15px;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
+.album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.album .pr{aspect-ratio:1;padding:0;border-radius:16px;overflow:hidden;background:#c0392b;border:3px solid #f5b700;display:grid;place-items:center;font-size:48px;position:relative}
+.album .pr small{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.45);color:#fff;font-size:13px;font-weight:700;padding:4px;text-align:center}
+.album .pr.dicht{background:repeating-linear-gradient(45deg,#c0392b 0 14px,#b03024 14px 28px)}
+.groot-prent{width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;border:4px solid #f5b700;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+/* Feest */
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:val 1.6s linear forwards}
+@keyframes val{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:64px;z-index:60;pointer-events:none;animation:pop .35s}
+/* Werkblad (print) */
+#werkblad{display:none}
+@media print{
+  body{background:#fff;padding:0}
+  .scherm,.confetti{display:none!important}
+  #werkblad{display:block;font-family:Arial,sans-serif;color:#000;padding:10mm}
+  #werkblad h2{margin:0 0 4mm;font-size:20pt}
+  #werkblad .regel{font-size:12pt;margin-bottom:6mm}
+  #werkblad .lijst{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7mm 10mm;font-size:20pt}
+  #werkblad .lijst div{white-space:nowrap}
+  #werkblad .vakje{display:inline-block;width:14mm;height:11mm;border:1.5pt solid #000;border-radius:2mm;vertical-align:middle}
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="scherm actief" id="home">
+  <div class="slinger"></div>
+  <header class="balk">
+    <span class="sterren" id="totaalSterren">⭐ 0</span>
+    <h1></h1>
+    <button class="rond" id="naarInst" aria-label="Instellingen">⚙️</button>
+  </header>
+  <div class="titel">
+    <h1>Kerst-rekenen 🎄</h1>
+    <p id="groet">Kies een spelletje</p>
+  </div>
+  <div class="ouder" id="ouder"><span>Alle spelletjes rekenen tot:</span></div>
+  <button class="dagtaak" id="dagtaak" style="width:100%;text-align:left"></button>
+  <div class="menu">
+    <div class="groep">Getalbeelden</div>
+    <button class="tegel" style="background:#d63031" data-spel="deurtjes"><span class="ico">🎁</span>Cadeautjes<small>welk getalbeeld?</small></button>
+    <button class="tegel" style="background:#e08e0b" data-spel="flits"><span class="ico">⚡</span>Flitskaartjes<small>wat zag je?</small></button>
+    <div class="groep">Splitsen</div>
+    <button class="tegel" style="background:#2e7bc4" data-spel="huis"><span class="ico">🏠</span>Splitshuisje<small>wat ontbreekt?</small></button>
+    <button class="tegel" style="background:#a83279" data-spel="foto"><span class="ico">🖼️</span>Fotosplitsing<small>samen maken ze…</small></button>
+    <div class="groep">Sommen</div>
+    <button class="tegel" style="background:#1e9e5a" data-spel="sommen"><span class="ico">➕</span>Plus en min<small id="sommenSub">sommen</small></button>
+    <button class="tegel" style="background:#7a4a24" id="naarAlbum"><span class="ico">🎁</span>Kerstalbum<small id="albumSub">0 van 8</small></button>
+  </div>
+</section>
+
+<!-- INSTELLINGEN -->
+<section class="scherm" id="instellingen">
+  <header class="balk">
+    <button class="rond" data-terug aria-label="Terug">⬅️</button>
+    <h1>Voor ouders</h1>
+    <span style="width:48px"></span>
+  </header>
+  <div class="inst">
+    <h3>Naam van je kind</h3>
+    <input id="naam" type="text" placeholder="bv. Lotte" style="width:100%;font-size:18px;padding:10px;border-radius:12px;border:2px solid #e6dcb8;user-select:text;-webkit-user-select:text">
+  </div>
+  <div class="inst">
+    <h3>Hoe zien de getalbeelden eruit?</h3>
+    <div class="seg" data-inst="stijl">
+      <button data-v="blok">Blokjes per 4 (zoals in de klas)</button>
+      <button data-v="vijf">Rijtjes van 5</button>
+      <button data-v="paren">Per twee</button>
+      <button data-v="dobbel">Dobbelsteen</button>
+    </div>
+    <div class="voorbeeld" id="voorbeeld"></div>
+  </div>
+  <div class="inst">
+    <h3>Sommen: welke soort?</h3>
+    <div class="seg" data-inst="soort"><button data-v="plus">alleen +</button><button data-v="min">alleen −</button><button data-v="beide">+ en −</button></div>
+  </div>
+  <div class="inst">
+    <h3>Flitskaartjes: hoe lang tonen?</h3>
+    <div class="seg" data-inst="flitsTijd"><button data-v="700">kort</button><button data-v="1200">normaal</button><button data-v="2000">lang</button></div>
+  </div>
+  <div class="inst">
+    <h3>Geluid en stem</h3>
+    <div class="seg" data-inst="geluid"><button data-v="aan">aan</button><button data-v="uit">uit</button></div>
+  </div>
+  <div class="inst">
+    <h3>Werkblad om te printen</h3>
+    <p style="margin:0 0 10px;opacity:.75">30 sommen tot het getal dat je op het beginscherm kiest.</p>
+    <button class="knop" id="printKnop" style="font-size:18px;padding:12px 20px">🖨️ Werkblad maken</button>
+  </div>
+  <div class="inst">
+    <h3>Sterren</h3>
+    <button class="knop" id="resetSter" style="font-size:16px;padding:10px 16px;background:var(--rood);box-shadow:0 4px 0 #c94b4b">Sterren op nul zetten</button>
+  </div>
+</section>
+
+<!-- ALBUM -->
+<section class="scherm" id="albumScherm">
+  <header class="balk">
+    <button class="rond" data-terug aria-label="Terug">🏠</button>
+    <h1>Kerstalbum</h1>
+    <span style="width:48px"></span>
+  </header>
+  <p class="uitleg" id="albumUitleg"></p>
+  <div class="album" id="album"></div>
+</section>
+
+<!-- SPEL (gedeeld) -->
+<section class="scherm" id="spel">
+  <header class="balk">
+    <button class="rond" data-terug aria-label="Terug">🏠</button>
+    <h1 id="spelTitel"></h1>
+    <span class="sterren" id="spelSterren">⭐ 0</span>
+  </header>
+  <div class="speel" id="veld"></div>
+</section>
+
+<div id="werkblad"></div>
+<div class="sneeuwval" id="sneeuwval"></div>
+<script src="prenten.js"></script>
+
+<script>
+/* ---------- opslag ---------- */
+const STD = {splitsMix:'aan',v:3,max:'8',ronde:[],album:0,naam:'',stijl:'blok',soort:'beide',flitsTijd:'1200',geluid:'aan',sterren:0};
+let S = Object.assign({}, STD);
+try { Object.assign(S, JSON.parse(localStorage.getItem('rekenapp')||'{}')); } catch(e) {}
+if(S.v<2||!S.v){ S.stijl='blok'; }
+if(S.v!==3){ S.v=3; S.max=S.maxSom||'8'; S.ronde=[]; S.album=0; }
+const bewaar = () => { try { localStorage.setItem('rekenapp', JSON.stringify(S)); } catch(e) {} };
+const $ = s => document.querySelector(s);
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const schud = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const KLEUREN = ['#e74c3c','#3498db','#27ae60','#8e44ad','#e67e22'];
+
+/* ---------- geluid & stem ---------- */
+let ac;
+function toon(freqs, dur=0.12){
+  if(S.geluid!=='aan') return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    let t = ac.currentTime;
+    freqs.forEach(f=>{
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.25,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+      o.start(t); o.stop(t+dur); t+=dur*.9;
+    });
+  }catch(e){}
+}
+let stemmen=[];
+function laadStemmen(){ stemmen = speechSynthesis.getVoices().filter(v=>/^nl/i.test(v.lang)); }
+if('speechSynthesis' in window){ laadStemmen(); speechSynthesis.onvoiceschanged = laadStemmen; }
+function zeg(t){
+  if(S.geluid!=='aan' || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang='nl-BE'; u.rate=.95; u.pitch=1.1;
+  const v = stemmen.find(v=>/nl-BE/i.test(v.lang)) || stemmen[0]; if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+const LOF = ['Goed zo!','Super!','Knap!','Ho ho ho, juist!','Top!','Bravo!'];
+function goed(){ toon([660,880,1100]); if(Math.random()<.45) zeg(LOF[rnd(0,LOF.length-1)]); }
+function fout(){ toon([300,220],.16); }
+function feest(){
+  toon([523,659,784,1046],.16);
+  const c=document.createElement('div'); c.className='confetti';
+  for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';
+    p.style.background=['#ff6b6b','#ffd54a','#4a90e2','#2ecc71','#9b59b6'][i%5];
+    p.style.animationDelay=Math.random()*.6+'s';p.style.animationDuration=1.2+Math.random()*1+'s';c.appendChild(p);}
+  document.body.appendChild(c); setTimeout(()=>c.remove(),3000);
+}
+function toast(t){ const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),700); }
+
+/* ---------- getalbeelden ---------- */
+const DOB = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8]};
+function getalbeeld(n, maat='mid', kleur){
+  const kl = kleur || KLEUREN[0];
+  if(n===0) return `<span style="font-size:var(--d);opacity:.5" class="${maat}">∅</span>`;
+  if(S.stijl==='blok'){
+    const POS={1:[0],2:[0,2],3:[0,1,2],4:[0,1,2,3]}; let r=n, g='';
+    while(r>0){ const k=Math.min(4,r); r-=k; g+=`<span class="g4">${[0,1,2,3].map(i=>`<i class="${POS[k].includes(i)?'':'l'}"></i>`).join('')}</span>`; }
+    return `<span class="blok ${maat}">${g}</span>`;
+  }
+  if(S.stijl==='dobbel'){
+    const delen = n<=5 ? [n] : [5, n-5];
+    return `<span class="dob ${maat}" style="--kl:${kl}">` + delen.map(d=>
+      `<span class="vl">${[...Array(9)].map((_,i)=>`<i class="${DOB[d].includes(i)?'v':''}"></i>`).join('')}</span>`).join('') + `</span>`;
+  }
+  const grens = n<=5 && S.stijl==='vijf' ? 5 : 10;
+  let cel='';
+  for(let i=0;i<grens;i++) cel += `<i class="${i<n?'v':'l'}"></i>`;
+  const cls = S.stijl==='paren' ? 'gb paren' : 'gb';
+  return `<span class="${cls} ${maat}" style="--kl:${kl}">${cel}</span>`;
+}
+
+/* ---------- navigatie ---------- */
+function ga(id){ document.querySelectorAll('.scherm').forEach(s=>s.classList.toggle('actief', s.id===id)); window.scrollTo(0,0); if(id==='home') toonHome(); }
+document.querySelectorAll('[data-terug]').forEach(b=>b.onclick=()=>{ stopTimers(); ga('home'); });
+function toonHome(){
+  $('#totaalSterren').textContent='⭐ '+S.sterren;
+  $('#groet').textContent = S.naam ? `Dag ${S.naam}! Kies een spelletje` : 'Kies een spelletje';
+  $('#sommenSub').textContent = `tot ${S.max}`;
+  const o=$('#ouder'); o.querySelectorAll('button').forEach(b=>b.remove());
+  [5,6,7,8,9,10].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; b.className=String(n)===S.max?'aan':'';
+    b.setAttribute('aria-label','Rekenen tot '+n); b.onclick=()=>{ S.max=String(n); bewaar(); toonHome(); }; o.appendChild(b); });
+  const klaar=S.ronde||[], over=SPEL_NAMEN.length-klaar.length;
+  const KORT={deurtjes:'Cadeau',flits:'Flitsen',huis:'Huisje',foto:'Foto',sommen:'Sommen'};
+  const gedaan=klaar.length;
+  $('#dagtaak').innerHTML=`<div class="kop"><span class="cad">🎁</span><span style="flex:1"><b>${gedaan===0?'Speel alle 5 spelletjes':over===1?'Nog 1 spelletje!':'Al '+gedaan+' van de 5 gedaan'}</b>
+    <small>${over===1?'Dan mag je een kerstcadeautje openen!':'Alle 5 klaar = een kerstcadeautje!'}</small>
+    <span class="balk5" style="display:block"><span style="width:${gedaan*20}%"></span></span></span></div>
+    <span class="bol">${SPEL_NAMEN.map(n=>`<i class="${klaar.includes(n)?'ok':''}">${SPEL_ICO[n]}<em>${KORT[n]}</em></i>`).join('')}</span>`;
+  document.querySelectorAll('.tegel[data-spel]').forEach(t=>{ t.querySelectorAll('.vink,.lint').forEach(e=>e.remove()); const ok=klaar.includes(t.dataset.spel); t.classList.toggle('gedaan',ok);
+    if(ok) t.insertAdjacentHTML('beforeend','<span class="vink">✓</span><span class="lint">✓ Gedaan!</span>'); });
+  $('#albumSub').textContent=`${Math.min(S.album,PRENTEN.length)} van ${PRENTEN.length}`;
+}
+const SPEL_NAMEN=['deurtjes','flits','huis','foto','sommen'];
+const SPEL_ICO={deurtjes:'🎁',flits:'⚡',huis:'🏠',foto:'🖼️',sommen:'➕'};
+$('#naarAlbum').onclick=()=>{ toonAlbum(); ga('albumScherm'); };
+$('#dagtaak').onclick=()=>{ const n=SPEL_NAMEN.find(n=>!(S.ronde||[]).includes(n)); if(n) start(n); };
+function toonAlbum(){
+  const n=Math.min(S.album,PRENTEN.length);
+  $('#albumUitleg').textContent = n===PRENTEN.length ? 'Je hebt alle kerstprenten verzameld! 🎉' : `Speel alle 5 spelletjes en je opent een nieuw cadeautje. Al ${n} van ${PRENTEN.length} verzameld.`;
+  $('#album').innerHTML = PRENTEN.map((p,i)=> i<n ? `<button class="pr" data-i="${i}">${p.svg()}<small>${p.naam}</small></button>` : `<div class="pr dicht">🎁</div>`).join('');
+  document.querySelectorAll('#album button.pr').forEach(b=>b.onclick=()=>toonPrent(+b.dataset.i,false));
+}
+function toonPrent(i, nieuw){
+  stopTimers();
+  $('#spelTitel').textContent = nieuw ? 'Een cadeautje!' : 'Kerstalbum';
+  $('#spelSterren').textContent='⭐ '+S.sterren;
+  ga('spel');
+  $('#veld').innerHTML=`<div class="einde pop">${nieuw?'<h2>Je opende een cadeautje! 🎁</h2>':''}
+    <div class="groot-prent">${PRENTEN[i].svg()}</div><h2>${PRENTEN[i].naam}</h2>
+    ${nieuw?'<p class="uitleg">De prent zit nu in je kerstalbum.</p>':''}
+    <button class="knop groen" id="naarAlb">Naar het album</button><button class="knop" data-home>Naar het begin</button></div>`;
+  $('#naarAlb').onclick=()=>{ toonAlbum(); ga('albumScherm'); };
+  $('[data-home]').onclick=()=>ga('home');
+}
+let timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function stopTimers(){ timers.forEach(clearTimeout); timers=[]; }
+function ster(n=1){ S.sterren+=n; bewaar(); $('#spelSterren').textContent='⭐ '+S.sterren; }
+
+/* ---------- instellingen ---------- */
+$('#naarInst').onclick=()=>{ zetInst(); ga('instellingen'); };
+$('#naam').oninput=e=>{ S.naam=e.target.value.trim(); bewaar(); };
+function zetInst(){
+  $('#naam').value=S.naam;
+  document.querySelectorAll('[data-inst]').forEach(seg=>{
+    const k=seg.dataset.inst;
+    seg.querySelectorAll('button').forEach(b=>{
+      b.classList.toggle('aan', b.dataset.v===S[k]);
+      b.onclick=()=>{ S[k]=b.dataset.v; bewaar(); zetInst(); };
+    });
+  });
+  $('#voorbeeld').innerHTML=[3,5,7,10].map(n=>getalbeeld(n,'klein')).join('');
+}
+$('#resetSter').onclick=e=>{ const b=e.currentTarget; if(b.dataset.zeker){ S.sterren=0; bewaar(); b.textContent='Sterren staan op nul ✓'; delete b.dataset.zeker; } else { b.dataset.zeker=1; b.textContent='Tik nog eens om te bevestigen'; } };
+$('#printKnop').onclick=()=>{
+  const max=+S.max, rij=[];
+  for(let i=0;i<30;i++) rij.push(maakSom(max));
+  $('#werkblad').innerHTML=`<h2>Sommen tot ${max}</h2><div class="regel">Naam: ${S.naam?esc(S.naam):'....................................'} &nbsp;&nbsp; Datum: ....................</div>
+   <div class="lijst">${rij.map(s=>`<div>${s.a} ${s.op} ${s.b} = <span class="vakje"></span></div>`).join('')}</div>`;
+  window.print();
+};
+const esc = t => t.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- spel-raamwerk ---------- */
+const RONDES = 10;
+let spel = null;
+document.querySelectorAll('[data-spel]').forEach(b=>b.onclick=()=>{ if(ac&&ac.state==='suspended') ac.resume(); start(b.dataset.spel); });
+function start(naam, opties){
+  stopTimers();
+  spel = Object.assign({naam, ronde:0, fouten:0}, SPELLEN[naam], opties||{});
+  $('#spelTitel').textContent = spel.titel;
+  $('#spelSterren').textContent = '⭐ '+S.sterren;
+  ga('spel');
+  spel.begin ? spel.begin() : volgende();
+}
+function volgende(){
+  if(spel.ronde>=RONDES) return einde();
+  spel.ronde++;
+  spel.ronde_();
+}
+function bolletjes(){
+  return `<div class="voortgang">${[...Array(RONDES)].map((_,i)=>`<b class="${i<spel.ronde-1?'ok':i===spel.ronde-1?'nu':''}"></b>`).join('')}</div>`;
+}
+function einde(){
+  const sterren = spel.fouten===0?3: spel.fouten<=3?2:1;
+  ster(sterren); feest();
+  let cadeau=false;
+  if(sterren>=2){
+    S.ronde = S.ronde||[];
+    if(!S.ronde.includes(spel.naam)) S.ronde.push(spel.naam);
+    if(SPEL_NAMEN.every(n=>S.ronde.includes(n))){ S.ronde=[]; S.album=(S.album||0)+1; cadeau=true; }
+    bewaar();
+  }
+  zeg(sterren===3?'Fantastisch! Alles juist!':'Goed gewerkt!');
+  $('#veld').innerHTML=`<div class="einde pop">
+    <div class="groteSter">${'⭐'.repeat(sterren)}</div>
+    <h2>${sterren===3?'Alles juist!':'Goed gewerkt!'}</h2>
+    <p class="uitleg">${S.naam?esc(S.naam)+', je':'Je'} verdiende ${sterren} ${sterren===1?'ster':'sterren'}.</p>
+    ${sterren<2?'<p class="uitleg">Met 2 sterren krijgt dit spelletje een vinkje ✓</p>':''}
+    ${cadeau?'<button class="knop groen" id="cadeau">🎁 Open je cadeautje!</button>':'<button class="knop groen" id="opnieuw">Nog eens 🔁</button>'}
+    <button class="knop" data-home>Ander spelletje</button></div>`;
+  if(cadeau){ const i=(S.album-1)%PRENTEN.length; $('#cadeau').onclick=()=>{ feest(); zeg('Vrolijk kerstfeest!'); toonPrent(i,true); }; }
+  else $('#opnieuw').onclick=()=>start(spel.naam);
+  $('[data-home]').onclick=()=>ga('home');
+}
+function antwoordKnoppen(van, tot, juist, klaar){
+  const box=document.createElement('div'); box.className='antwoorden';
+  box.style.gridTemplateColumns=`repeat(${kolommen(tot-van+1)},1fr)`;
+  let fouteHier=0;
+  for(let n=van;n<=tot;n++){
+    const b=document.createElement('button'); b.className='ant'; b.textContent=n;
+    b.onclick=()=>{
+      if(box.dataset.klaar) return;
+      if(n===juist){ b.classList.add('goed'); box.dataset.klaar=1; goed(); klaar(fouteHier); }
+      else { b.classList.add('fout'); fouteHier++; spel.fouten++; fout(); later(()=>b.classList.add('uit'),350); }
+    };
+    box.appendChild(b);
+  }
+  return box;
+}
+const kolommen = n => ({3:3,4:4,5:5,6:3,7:4,8:4,9:5,10:5,11:6})[n] || 5;
+function getallenTrek(max, aantal){ // gevarieerd, niet 2x na elkaar hetzelfde
+  const r=[]; let vorige=0;
+  while(r.length<aantal){ const n=rnd(1,max); if(n!==vorige){ r.push(n); vorige=n; } }
+  return r;
+}
+
+/* ---------- kerstprenten ---------- */
+let fotoIdx = Math.floor(Math.random()*PRENTEN.length);
+function foto(){ return `<div class="foto">${PRENTEN[fotoIdx++ % PRENTEN.length].svg()}</div>`; }
+
+/* ---------- spellen ---------- */
+const SPELLEN = {
+  /* 1. Cadeautjes: getal zien, juiste getalbeeld kiezen */
+  deurtjes:{
+    titel:'Cadeautjes',
+    begin(){ this.reeks=getallenTrek(+S.max,RONDES); volgende(); },
+    ronde_(){
+      const max=+S.max, n=this.reeks[this.ronde-1];
+      // 3 afleiders dicht bij het getal, zodat goed kijken nodig is
+      const dichtbij=[n-1,n+1,n-2,n+2,n-3,n+3].filter(x=>x>=1&&x<=max);
+      const opties=schud([n,...schud(dichtbij.slice(0,4)).slice(0,3)]);
+      $('#veld').innerHTML = `${bolletjes()}
+        <div class="bal pop"><span>${n}</span></div>
+        <div class="vraag">Welk cadeautje hoort bij ${n}?</div>
+        <div class="cadeaus" id="cadeaus"></div>`;
+      let klaar=false;
+      opties.forEach((g,i)=>{
+        const d=document.createElement('button'); d.className='cadeauKaart';
+        d.style.setProperty('--c',['#d63031','#2e7bc4','#a83279','#e08e0b'][i]);
+        d.innerHTML=`<span class="strik"></span>${getalbeeld(g,'mid')}`;
+        d.onclick=()=>{
+          if(klaar||d.classList.contains('uit')) return;
+          if(g===n){ klaar=true; d.classList.add('goed'); goed(); later(volgende,1100); }
+          else { spel.fouten++; fout(); d.classList.add('fout'); later(()=>{ d.classList.remove('fout'); d.classList.add('uit'); },400); }
+        };
+        $('#cadeaus').appendChild(d);
+      });
+    }
+  },
+
+  /* 2. Flitskaartjes */
+  flits:{
+    titel:'Flitskaartjes',
+    begin(){
+      const max=+S.max;
+      this.reeks=getallenTrek(max,12); this.stuk=0;
+      $('#veld').innerHTML=`<div class="puzzel" id="puzzel">${foto()}<div class="stukken">${[...Array(12)].map(()=>'<div>❄</div>').join('')}</div></div>
+        <div class="flitsvak" id="flitsvak"><button class="knop groen" id="go">Start ▶</button></div>
+        <div id="antw" style="width:100%"></div>
+        <p class="uitleg">Kijk goed! Het getalbeeld is maar heel even te zien.</p>`;
+      $('#go').onclick=()=>this.flits();
+    },
+    ronde_(){},
+    flits(){
+      const n=this.reeks[this.stuk], vak=$('#flitsvak');
+      vak.innerHTML=`<div class="pop">${getalbeeld(n,'groot',KLEUREN[this.stuk%5])}</div>`;
+      $('#antw').innerHTML='';
+      later(()=>{
+        vak.innerHTML='<div class="vraag">Welk getal zag je? 🤔</div>';
+        $('#antw').appendChild(antwoordKnoppen(1,+S.max,n,(f)=>{
+          vak.innerHTML=`<div class="pop">${getalbeeld(n,'groot',KLEUREN[this.stuk%5])}</div>`;
+          if(f===0) document.querySelectorAll('#puzzel .stukken div')[this.volgorde()].classList.add('weg');
+          this.stuk++;
+          if(this.klaar()>=12) return later(einde,1500);
+          if(this.stuk>=this.reeks.length) this.reeks.push(...getallenTrek(+S.max,6));
+          later(()=>{ vak.innerHTML='<button class="knop groen" id="go">Volgende ▶</button>'; $('#go').onclick=()=>this.flits(); $('#antw').innerHTML=''; },1100);
+        }));
+      }, +S.flitsTijd);
+    },
+    klaar(){ return document.querySelectorAll('#puzzel .stukken div.weg').length; },
+    volgorde(){ const vrij=[...document.querySelectorAll('#puzzel .stukken div')].map((d,i)=>d.classList.contains('weg')?-1:i).filter(i=>i>=0); return vrij[rnd(0,vrij.length-1)]; }
+  },
+
+  /* 3. Splitshuisje */
+  huis:{
+    titel:'Splitshuisje',
+    begin(){ volgende(); },
+    ronde_(){
+      const max=+S.max; let tot=max;
+      if(true){ do { tot=rnd(3,max); } while(tot===this.vorigTot && max>3); }
+      this.vorigTot=tot;
+      let a; do { a=rnd(0,tot); } while(this.vorige===a && tot>1);
+      this.vorige=a;
+      const b=tot-a, links=Math.random()<.5;
+      const bekend = links? a : b, juist = links? b : a;
+      const kamer = (x,q)=> q ? `<div class="kamer"><span class="q">?</span></div>`
+                              : `<div class="kamer"><span>${x}</span>${getalbeeld(x,'klein',KLEUREN[2])}</div>`;
+      $('#veld').innerHTML=`${bolletjes()}
+        <div class="huis pop"><div class="dak"><span>${tot}</span></div>
+          <div class="kamers">${links? kamer(bekend)+kamer(0,true) : kamer(0,true)+kamer(bekend)}</div></div>
+        <div class="uitleg">${tot} is ${links?bekend+' en …':'… en '+bekend}</div>`;
+      $('#veld').appendChild(antwoordKnoppen(0,tot,juist,()=>{
+        document.querySelector('.kamer .q').parentElement.innerHTML=`<span>${juist}</span>${getalbeeld(juist,'klein',KLEUREN[1])}`;
+        later(volgende,1200);
+      }));
+    }
+  },
+
+  /* 4. Fotosplitsing (paren zoeken) */
+  foto:{
+    titel:'Fotosplitsing',
+    begin(){
+      const max=+S.max, mix=true;
+      this.ronde=0;
+      // 8 paren a + (N-a); bij afwisselen heeft elk paar een eigen N
+      const tegels=[]; let vorig=0;
+      for(let i=0;i<8;i++){
+        let N=max; if(mix){ do { N=rnd(4,max); } while(N===vorig && max>4); vorig=N; }
+        const a=rnd(1,N-1); tegels.push(a, N-a);
+      }
+      this.tegels=schud(tegels); this.sel=null; this.over=8; this.wegSet=new Set(); this.slot=false;
+      const N = mix ? this.volgendeN() : max; this.keuze=String(N);
+      $('#veld').innerHTML=`<div class="vraag pop" id="samenN">Samen ${N} 🧩</div>
+        <div class="fotoveld">${foto()}<div class="raster" id="raster"></div></div>
+        <p class="uitleg" id="fotoUitleg">Tik twee vakjes die samen ${N} zijn.<br>Zo ontdek je de foto!</p>
+        <div class="seg" style="justify-content:center"><button id="wissel" style="color:var(--ink);background:#fff;border-radius:12px;padding:10px 14px;font-size:16px;font-weight:700">🔁 getallen / getalbeelden</button></div>`;
+      this.alsGetal = this.alsGetal || false;
+      this.teken();
+      $('#wissel').onclick=()=>{ this.alsGetal=!this.alsGetal; this.teken(); };
+    },
+    volgendeN(){
+      // Kies een som waarbij elk passend paar de rest nog oplosbaar laat.
+      const max=+S.max, memo={};
+      const kan = vals => { // kunnen deze vakjes allemaal in paren met som 2..max?
+        if(!vals.length) return true;
+        const k=[...vals].sort((x,y)=>x-y).join(); if(k in memo) return memo[k];
+        const [eerste,...rest]=vals; let ok=false;
+        for(let i=0;i<rest.length&&!ok;i++){ const t=eerste+rest[i]; if(t>=2&&t<=max) ok=kan(rest.filter((_,j)=>j!==i)); }
+        return memo[k]=ok;
+      };
+      const rest=this.tegels.filter((v,i)=>!this.wegSet.has(i));
+      const veilig=[], mogelijk=[];
+      for(let N=2;N<=max;N++){
+        let paren=0, alle=true, een=false;
+        for(let x=0;x<rest.length;x++) for(let y=x+1;y<rest.length;y++) if(rest[x]+rest[y]===N){
+          paren++; const ok=kan(rest.filter((_,j)=>j!==x&&j!==y)); alle=alle&&ok; een=een||ok; }
+        if(paren&&alle) veilig.push(N); else if(een) mogelijk.push(N);
+      }
+      let lijst = veilig.length?veilig:mogelijk;
+      const zonder = lijst.filter(n=>n!==+this.keuze && n>=3);
+      if(zonder.length) lijst=zonder;
+      return lijst[rnd(0,lijst.length-1)];
+    },
+    teken(){
+      const r=$('#raster');
+      const weg = this.wegSet || (this.wegSet=new Set());
+      r.innerHTML='';
+      this.tegels.forEach((v,i)=>{
+        const d=document.createElement('button');
+        d.className='vak'+(weg.has(i)?' weg':'')+(this.sel===i?' sel':'');
+        d.innerHTML = this.alsGetal ? v : getalbeeld(v,'klein mem',KLEUREN[(v)%5]);
+        d.onclick=()=>this.tik(i,d);
+        r.appendChild(d);
+      });
+    },
+    tik(i,d){
+      if(this.slot) return;
+      if(this.sel===null){ this.sel=i; d.classList.add('sel'); toon([520],.05); return; }
+      if(this.sel===i){ this.sel=null; d.classList.remove('sel'); return; }
+      const N=+this.keuze, j=this.sel, vakken=$('#raster').children;
+      this.sel=null;
+      if(this.tegels[i]+this.tegels[j]===N){
+        this.wegSet.add(i); this.wegSet.add(j);
+        vakken[i].classList.add('weg'); vakken[j].classList.add('weg'); vakken[j].classList.remove('sel');
+        goed(); this.over--;
+        if(this.over===0){ this.wegSet=null; later(einde,1500); }
+        else if(true){
+          const n=this.volgendeN(); if(!n){ this.wegSet=null; return later(einde,1200); } this.keuze=String(n);
+          later(()=>{ const h=$('#samenN'); h.textContent=`Samen ${n} 🧩`; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
+            $('#fotoUitleg').innerHTML=`Tik twee vakjes die samen ${n} zijn.<br>Zo ontdek je de foto!`; },400);
+        }
+      } else {
+        spel.fouten++; fout(); this.slot=true;
+        vakken[i].classList.add('fout'); vakken[j].classList.add('fout');
+        later(()=>{ vakken[i].classList.remove('fout'); vakken[j].classList.remove('fout','sel'); this.slot=false; },600);
+      }
+    },
+    ronde_(){}
+  },
+
+  /* 5. Sommen */
+  sommen:{
+    get titel(){ return 'Sommen tot '+S.max; },
+    begin(){ volgende(); },
+    ronde_(){
+      const max=+S.max; let s;
+      do { s=maakSom(max); } while(this.vorige && this.vorige.a===s.a && this.vorige.b===s.b);
+      this.vorige=s;
+      $('#veld').innerHTML=`${bolletjes()}
+        <div class="som pop">${s.a} ${s.op} ${s.b} = <span class="q">?</span></div>
+        <div class="hulp" id="hulp"><button class="keuze klein" id="hulpKnop">💡 Hulp</button></div>`;
+      $('#hulpKnop').onclick=()=>{
+        $('#hulp').innerHTML = s.op==='+'
+          ? `${getalbeeld(s.a,'klein',KLEUREN[0])}<b style="font-size:28px">+</b>${getalbeeld(s.b,'klein',KLEUREN[1])}`
+          : `${getalbeeld(s.a,'klein',KLEUREN[0])}<b style="font-size:20px">streep er ${s.b} weg</b>`;
+      };
+      $('#veld').appendChild(antwoordKnoppen(0,max,s.c,()=>{
+        $('.som .q').textContent=s.c; $('.som .q').style.color='var(--groen)';
+        later(volgende,1000);
+      }));
+    }
+  }
+};
+function maakSom(max){
+  let op = S.soort==='plus'?'+': S.soort==='min'?'−': (Math.random()<.5?'+':'−');
+  if(op==='+'){ const c=rnd(2,max), a=rnd(0,c), b=c-a;
+    if((a===0||b===0) && Math.random()<.7) return maakSom(max);
+    return {a,b,op,c}; }
+  const a=rnd(2,max), b=rnd(0,a);
+  if((b===0||b===a) && Math.random()<.7) return maakSom(max);
+  return {a,b,op,c:a-b};
+}
+
+(function(){ const z=$('#sneeuwval'); let h=''; for(let i=0;i<26;i++) h+=`<i style="left:${Math.random()*100}%;font-size:${10+Math.random()*16}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*15}s">❄</i>`; z.innerHTML=h; })();
+toonHome();
+try { if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(e) {}
+</script>
+</body>
+</html>

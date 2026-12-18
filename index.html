@@ -255,7 +255,7 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
     <div class="seg" data-inst="flitsTijd"><button data-v="700">kort</button><button data-v="1200">normaal</button><button data-v="2000">lang</button></div>
   </div>
   <div class="inst">
-    <h3>Geluid en stem</h3>
+    <h3>Geluid</h3>
     <div class="seg" data-inst="geluid"><button data-v="aan">aan</button><button data-v="uit">uit</button></div>
   </div>
   <div class="inst">
@@ -325,14 +325,7 @@ function toon(freqs, dur=0.12){
 let stemmen=[];
 function laadStemmen(){ stemmen = speechSynthesis.getVoices().filter(v=>/^nl/i.test(v.lang)); }
 if('speechSynthesis' in window){ laadStemmen(); speechSynthesis.onvoiceschanged = laadStemmen; }
-function zeg(t){
-  if(S.geluid!=='aan' || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t);
-  u.lang='nl-BE'; u.rate=.95; u.pitch=1.1;
-  const v = stemmen.find(v=>/nl-BE/i.test(v.lang)) || stemmen[0]; if(v) u.voice=v;
-  speechSynthesis.speak(u);
-}
+function zeg(t){ /* geen stem: enkel geluidjes */ }
 const LOF = ['Goed zo!','Super!','Knap!','Ho ho ho, juist!','Top!','Bravo!'];
 function goed(){ toon([660,880,1100]); if(Math.random()<.45) zeg(LOF[rnd(0,LOF.length-1)]); }
 function fout(){ toon([300,220],.16); }

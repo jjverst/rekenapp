@@ -126,5 +126,16 @@
     <path d="M140 262 Q200 290 260 262 L262 280 Q200 306 138 280Z" fill="#e53935"/><circle cx="200" cy="288" r="10" fill="#ffd54a"/>`)});
 
 
+  // Prenten die Julien aanleverde (staan in de map img/). Ze komen eerst in het album.
+  const FOTO = (bestand, naam, bg) => ({naam, svg: () => `<div style="width:100%;height:100%;background:${bg};display:flex;align-items:center;justify-content:center"><img src="img/${bestand}.jpg" alt="${naam}" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>`});
+  P.unshift(
+    FOTO('puppy','Het kerstpuppy','#080b1c'),
+    FOTO('pinguin','De pinguïn','#ffffff'),
+    FOTO('kerstman','De vrolijke kerstman','#8bd1cf'),
+    FOTO('vrolijke-kerstboom','De lachende kerstboom','#ffffff'),
+    FOTO('kerstvos','Het kerstvosje','#263e46'),
+    FOTO('hond-sjaal','Het hondje met de sjaal','#ffffff'),
+    FOTO('kerstvriendjes','De kerstvriendjes','#ffe3cb')
+  );
   window.PRENTEN = P;
 })();

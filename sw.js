@@ -1,5 +1,5 @@
 const CACHE = 'rekenapp-v9';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'prenten.js'];
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'prenten.js', 'img/puppy.jpg', 'img/pinguin.jpg', 'img/kerstman.jpg', 'img/vrolijke-kerstboom.jpg', 'img/kerstvos.jpg', 'img/hond-sjaal.jpg', 'img/kerstvriendjes.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 // Eerst online proberen (zo krijg je altijd de nieuwste versie), anders uit de cache (offline).

@@ -141,6 +141,15 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
 .einde{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 .einde .groteSter{font-size:90px}
 .einde h2{font-size:34px;margin:0}
+.volgendeKnop{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:24px;padding:16px 26px;animation:puls 1.6s ease-in-out infinite;border:3px solid #fff}
+.volgendeKnop small{font-size:15px;font-weight:700;opacity:.95}
+@keyframes puls{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.volgendeKnop{animation:none}}
+.knop.klein2{font-size:17px;padding:11px 18px;background:rgba(255,255,255,.9);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.voortgang5{display:flex;gap:8px}
+.voortgang5 i{font-style:normal;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);border:2px dashed rgba(255,255,255,.6);display:grid;place-items:center;font-size:22px}
+.voortgang5 i.ok{background:#1e9e5a;border:2px solid #f5b700}
+.einde .groteSter{font-size:64px}
 /* Instellingen */
 .inst{color:var(--ink);background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 3px 0 #e6d9a8}
 .inst h3{margin:0 0 10px;font-size:18px}
@@ -383,6 +392,7 @@ function toonHome(){
   $('#albumSub').textContent=`${Math.min(S.album,PRENTEN.length)} van ${PRENTEN.length}`;
 }
 const SPEL_NAMEN=['deurtjes','flits','huis','foto','sommen'];
+const SPEL_NAAM={deurtjes:'Cadeautjes',flits:'Flitskaartjes',huis:'Splitshuisje',foto:'Fotosplitsing',sommen:'Plus en min'};
 const SPEL_ICO={deurtjes:'🎁',flits:'⚡',huis:'🏠',foto:'🖼️',sommen:'➕'};
 $('#naarAlbum').onclick=()=>{ toonAlbum(); ga('albumScherm'); };
 $('#dagtaak').onclick=()=>{ const n=SPEL_NAMEN.find(n=>!(S.ronde||[]).includes(n)); if(n) start(n); };
@@ -463,14 +473,22 @@ function einde(){
     if(SPEL_NAMEN.every(n=>S.ronde.includes(n))){ S.ronde=[]; S.album=(S.album||0)+1; cadeau=true; }
     bewaar();
   }
+  // eerstvolgende spelletje dat nog geen vinkje heeft (eerst die ná dit spel)
+  const i0=SPEL_NAMEN.indexOf(spel.naam), volgorde=[...SPEL_NAMEN.slice(i0+1),...SPEL_NAMEN.slice(0,i0+1)];
+  const volgendSpel = cadeau ? null : volgorde.find(n=>!(S.ronde||[]).includes(n));
   zeg(sterren===3?'Fantastisch! Alles juist!':'Goed gewerkt!');
   $('#veld').innerHTML=`<div class="einde pop">
     <div class="groteSter">${'⭐'.repeat(sterren)}</div>
     <h2>${sterren===3?'Alles juist!':'Goed gewerkt!'}</h2>
     <p class="uitleg">${S.naam?esc(S.naam)+', je':'Je'} verdiende ${sterren} ${sterren===1?'ster':'sterren'}.</p>
     ${sterren<2?'<p class="uitleg">Met 2 sterren krijgt dit spelletje een vinkje ✓</p>':''}
-    ${cadeau?'<button class="knop groen" id="cadeau">🎁 Open je cadeautje!</button>':'<button class="knop groen" id="opnieuw">Nog eens 🔁</button>'}
-    <button class="knop" data-home>Ander spelletje</button></div>`;
+    ${cadeau?'':`<div class="voortgang5">${SPEL_NAMEN.map(n=>`<i class="${(S.ronde||[]).includes(n)?'ok':''}">${SPEL_ICO[n]}</i>`).join('')}</div>`}
+    ${cadeau?'<button class="knop groen" id="cadeau">🎁 Open je cadeautje!</button>'
+      : volgendSpel ? `<button class="knop groen volgendeKnop" id="volgend">Nu: ${SPEL_ICO[volgendSpel]} ${SPEL_NAAM[volgendSpel]} ▶<small>nog ${5-(S.ronde||[]).length} voor je cadeautje 🎁</small></button>` : ''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      ${cadeau?'':'<button class="knop klein2" id="opnieuw">🔁 Nog eens</button>'}
+      <button class="knop klein2" data-home>🏠 Begin</button></div></div>`;
+  if(volgendSpel) $('#volgend').onclick=()=>start(volgendSpel);
   if(cadeau){ const i=(S.album-1)%PRENTEN.length; $('#cadeau').onclick=()=>{ feest(); zeg('Vrolijk kerstfeest!'); toonPrent(i,true); }; }
   else $('#opnieuw').onclick=()=>start(spel.naam);
   $('[data-home]').onclick=()=>ga('home');

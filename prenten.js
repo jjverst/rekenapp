@@ -128,7 +128,8 @@
 
   // Prenten die Julien aanleverde (staan in de map img/). Ze komen eerst in het album.
   const FOTO = (bestand, naam, bg) => ({naam, svg: () => `<div style="width:100%;height:100%;background:${bg};display:flex;align-items:center;justify-content:center"><img src="img/${bestand}.jpg" alt="${naam}" style="max-width:100%;max-height:100%;object-fit:contain;display:block"></div>`});
-  P.unshift(
+  P.length = 0; // enkel de eigen afbeeldingen, geen tekeningen
+  P.push(
     FOTO('puppy','Het kerstpuppy','#080b1c'),
     FOTO('pinguin','De pinguïn','#ffffff'),
     FOTO('kerstman','De vrolijke kerstman','#8bd1cf'),

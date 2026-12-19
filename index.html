@@ -600,7 +600,7 @@ const SPELLEN = {
       const max=+S.max; let tot=max;
       if(true){ do { tot=rnd(3,max); } while(tot===this.vorigTot && max>3); }
       this.vorigTot=tot;
-      let a; do { a=rnd(0,tot); } while(this.vorige===a && tot>1);
+      let a; do { a=rnd(1,tot-1); } while(this.vorige===a && tot>2);
       this.vorige=a;
       const b=tot-a, links=Math.random()<.5;
       const bekend = links? a : b, juist = links? b : a;
@@ -610,7 +610,7 @@ const SPELLEN = {
         <div class="huis pop"><div class="dak"><span>${tot}</span></div>
           <div class="kamers">${links? kamer(bekend)+kamer(0,true) : kamer(0,true)+kamer(bekend)}</div></div>
         <div class="uitleg">${tot} is ${links?bekend+' en …':'… en '+bekend}</div>`;
-      $('#veld').appendChild(antwoordKnoppen(0,tot,juist,()=>{
+      $('#veld').appendChild(antwoordKnoppen(1,tot-1,juist,()=>{
         document.querySelector('.kamer .q').parentElement.innerHTML=`<span>${juist}</span>${getalbeeld(juist,'klein',KLEUREN[1])}`;
         later(volgende,1200);
       }));
@@ -715,7 +715,7 @@ const SPELLEN = {
           ? `${getalbeeld(s.a,'klein',KLEUREN[0])}<b style="font-size:28px">+</b>${getalbeeld(s.b,'klein',KLEUREN[1])}`
           : `${getalbeeld(s.a,'klein',KLEUREN[0])}<b style="font-size:20px">streep er ${s.b} weg</b>`;
       };
-      $('#veld').appendChild(antwoordKnoppen(0,max,s.c,()=>{
+      $('#veld').appendChild(antwoordKnoppen(1,max,s.c,()=>{
         $('.som .q').textContent=s.c; $('.som .q').style.color='var(--groen)';
         later(volgende,1000);
       }));
@@ -724,11 +724,9 @@ const SPELLEN = {
 };
 function maakSom(max){
   let op = S.soort==='plus'?'+': S.soort==='min'?'−': (Math.random()<.5?'+':'−');
-  if(op==='+'){ const c=rnd(2,max), a=rnd(0,c), b=c-a;
-    if((a===0||b===0) && Math.random()<.7) return maakSom(max);
-    return {a,b,op,c}; }
-  const a=rnd(2,max), b=rnd(0,a);
-  if((b===0||b===a) && Math.random()<.7) return maakSom(max);
+  // geen nul: niet +0, niet −0 en geen uitkomst 0
+  if(op==='+'){ const c=rnd(2,max), a=rnd(1,c-1), b=c-a; return {a,b,op,c}; }
+  const a=rnd(2,max), b=rnd(1,a-1);
   return {a,b,op,c:a-b};
 }
 

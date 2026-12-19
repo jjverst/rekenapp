@@ -322,6 +322,11 @@ let S = Object.assign({}, STD);
 try { Object.assign(S, JSON.parse(localStorage.getItem('rekenapp')||'{}')); } catch(e) {}
 if(S.v<2||!S.v){ S.stijl='blok'; }
 if(S.v!==3){ S.v=3; S.max=S.maxSom||'8'; S.ronde=[]; S.album=0; }
+// Ontgrendelde prenten bewaren we bij naam, zodat nieuwe prenten de verzameling niet door elkaar halen.
+if(!Array.isArray(S.open)){ S.open = PRENTEN.slice(0, S.album||0).map(p=>p.naam); }
+const isOpen = p => S.open.includes(p.naam);
+const aantalOpen = () => PRENTEN.filter(isOpen).length;
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {}
 const bewaar = () => { try { localStorage.setItem('rekenapp', JSON.stringify(S)); } catch(e) {} };
 const $ = s => document.querySelector(s);
 const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
@@ -401,7 +406,7 @@ function toonHome(){
     <span class="bol">${SPEL_NAMEN.map(n=>`<i class="${klaar.includes(n)?'ok':''}">${SPEL_ICO[n]}<em>${KORT[n]}</em></i>`).join('')}</span>`;
   document.querySelectorAll('.tegel[data-spel]').forEach(t=>{ t.querySelectorAll('.vink,.lint').forEach(e=>e.remove()); const ok=klaar.includes(t.dataset.spel); t.classList.toggle('gedaan',ok);
     if(ok) t.insertAdjacentHTML('beforeend','<span class="vink">✓</span><span class="lint">✓ Gedaan!</span>'); });
-  $('#albumSub').textContent=`${Math.min(S.album,PRENTEN.length)} van ${PRENTEN.length}`;
+  $('#albumSub').textContent=`${aantalOpen()} van ${PRENTEN.length}`;
 }
 const SPEL_NAMEN=['deurtjes','flits','huis','foto','sommen'];
 const SPEL_NAAM={deurtjes:'Kerstballen',flits:'Flitskaartjes',huis:'Splitshuisje',foto:'Fotosplitsing',sommen:'Plus en min'};
@@ -409,9 +414,9 @@ const SPEL_ICO={deurtjes:'🎄',flits:'⚡',huis:'🏠',foto:'🖼️',sommen:'�
 $('#naarAlbum').onclick=()=>{ toonAlbum(); ga('albumScherm'); };
 $('#dagtaak').onclick=()=>{ const n=SPEL_NAMEN.find(n=>!(S.ronde||[]).includes(n)); if(n) start(n); };
 function toonAlbum(){
-  const n=Math.min(S.album,PRENTEN.length);
+  const n=aantalOpen();
   $('#albumUitleg').textContent = n===PRENTEN.length ? 'Je hebt alle kerstprenten verzameld! 🎉' : `Speel alle 5 spelletjes en je opent een nieuw cadeautje. Al ${n} van ${PRENTEN.length} verzameld.`;
-  $('#album').innerHTML = PRENTEN.map((p,i)=> i<n ? `<button class="pr" data-i="${i}">${p.svg()}<small>${p.naam}</small></button>` : `<div class="pr dicht">🎁</div>`).join('');
+  $('#album').innerHTML = PRENTEN.map((p,i)=> isOpen(p) ? `<button class="pr" data-i="${i}">${p.svg()}<small>${p.naam}</small></button>` : `<div class="pr dicht">🎁</div>`).join('');
   document.querySelectorAll('#album button.pr').forEach(b=>b.onclick=()=>toonPrent(+b.dataset.i,false));
 }
 function toonPrent(i, nieuw){
@@ -482,7 +487,9 @@ function einde(){
   if(sterren>=2){
     S.ronde = S.ronde||[];
     if(!S.ronde.includes(spel.naam)) S.ronde.push(spel.naam);
-    if(SPEL_NAMEN.every(n=>S.ronde.includes(n))){ S.ronde=[]; S.album=(S.album||0)+1; cadeau=true; }
+    if(SPEL_NAMEN.every(n=>S.ronde.includes(n))){ S.ronde=[]; S.album=(S.album||0)+1; cadeau=true;
+      const dicht=PRENTEN.filter(p=>!isOpen(p)); const nieuw = dicht.length ? dicht[0] : PRENTEN[rnd(0,PRENTEN.length-1)];
+      if(!isOpen(nieuw)) S.open.push(nieuw.naam); S.laatste=nieuw.naam; }
     bewaar();
   }
   // eerstvolgende spelletje dat nog geen vinkje heeft (eerst die ná dit spel)
@@ -501,7 +508,7 @@ function einde(){
       ${cadeau?'':'<button class="knop klein2" id="opnieuw">🔁 Nog eens</button>'}
       <button class="knop klein2" data-home>🏠 Begin</button></div></div>`;
   if(volgendSpel) $('#volgend').onclick=()=>start(volgendSpel);
-  if(cadeau){ const i=(S.album-1)%PRENTEN.length; $('#cadeau').onclick=()=>{ feest(); zeg('Vrolijk kerstfeest!'); toonPrent(i,true); }; }
+  if(cadeau){ const i=Math.max(0,PRENTEN.findIndex(p=>p.naam===S.laatste)); $('#cadeau').onclick=()=>{ feest(); zeg('Vrolijk kerstfeest!'); toonPrent(i,true); }; }
   else $('#opnieuw').onclick=()=>start(spel.naam);
   $('[data-home]').onclick=()=>ga('home');
 }

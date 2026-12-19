@@ -113,6 +113,19 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
 .kerstbal.fout{background:radial-gradient(circle,#ffb3b3,#d65c5c)}
 .samenBord{background:#f5b700;color:#3b2a00;border:4px solid #fff;border-radius:22px;padding:6px 26px;font-size:30px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.25);display:flex;align-items:center;gap:12px}
 .samenBord b{font-size:56px;line-height:1;background:#fff;color:#d63031;border-radius:14px;padding:2px 16px}
+.tegels3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tegels3 div{background:#fff;color:var(--ink);border-radius:16px;padding:10px 6px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.tegels3 b{display:block;font-size:24px}
+.tegels3 small{font-size:12px;opacity:.7;display:block}
+.graf{width:100%;margin-top:6px}
+.graf svg{display:block;width:100%;height:auto;overflow:visible}
+.graf-uitleg{margin:4px 0 0;font-size:14px;opacity:.7}
+.graf-info{margin:6px 0 8px;font-size:15px;font-weight:700;min-height:22px}
+.inst table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.inst td,.inst th{padding:4px 6px;border-bottom:1px solid #eee;text-align:left}
+.foutrij{display:grid;grid-template-columns:minmax(0,1fr) 90px 28px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:15px}
+.foutrij small{display:block;font-size:12px;opacity:.6}
+.foutrij .bar{height:10px;border-radius:0 4px 4px 0;background:#d63031}
 /* Deurtjes (oud) */
 .lift{background:#8fa3b8;border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;border:4px solid #5d7086}
 .deur{height:74px;border-radius:10px;background:#ececec;position:relative;overflow:hidden;font-size:34px;font-weight:800;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #c9c9c9}
@@ -280,6 +293,11 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
     <div class="seg" data-inst="geluid"><button data-v="aan">aan</button><button data-v="uit">uit</button></div>
   </div>
   <div class="inst">
+    <h3>Hoe gaat het?</h3>
+    <p style="margin:0 0 10px;opacity:.75">Tijden, vooruitgang over twee weken en de meest gemaakte fouten.</p>
+    <button class="knop" id="naarStat" style="font-size:18px;padding:12px 20px">📊 Statistieken bekijken</button>
+  </div>
+  <div class="inst">
     <h3>Werkblad om te printen</h3>
     <p style="margin:0 0 10px;opacity:.75">30 sommen tot het getal dat je op het beginscherm kiest.</p>
     <button class="knop" id="printKnop" style="font-size:18px;padding:12px 20px">🖨️ Werkblad maken</button>
@@ -287,6 +305,36 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
   <div class="inst">
     <h3>Sterren</h3>
     <button class="knop" id="resetSter" style="font-size:16px;padding:10px 16px;background:var(--rood);box-shadow:0 4px 0 #c94b4b">Sterren op nul zetten</button>
+  </div>
+</section>
+
+<!-- STATISTIEKEN -->
+<section class="scherm" id="statScherm">
+  <header class="balk">
+    <button class="rond" id="statTerug" aria-label="Terug">⬅️</button>
+    <h1>Statistieken</h1>
+    <span style="width:48px"></span>
+  </header>
+  <div class="inst">
+    <div class="seg" id="statSpel"></div>
+  </div>
+  <div class="tegels3" id="statTegels"></div>
+  <div class="inst">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h3 style="margin:0" id="grafTitel">Tijd per spelletje</h3>
+      <div class="seg" id="statMaat"><button data-v="t" class="aan">Tijd</button><button data-v="f">Fouten</button></div>
+    </div>
+    <p class="graf-uitleg" id="grafUitleg"></p>
+    <div id="graf" class="graf"></div>
+    <p class="graf-info" id="grafInfo">Tik op een bolletje voor de details.</p>
+    <details><summary>Toon als tabel</summary><div id="grafTabel"></div></details>
+  </div>
+  <div class="inst">
+    <h3>Meest gemaakte fouten</h3>
+    <div id="topFouten"></div>
+  </div>
+  <div class="inst">
+    <button class="knop" id="wisStat" style="font-size:16px;padding:10px 16px;background:var(--rood);box-shadow:0 4px 0 #c94b4b">Statistieken wissen</button>
   </div>
 </section>
 
@@ -450,6 +498,61 @@ function zetInst(){
   });
   $('#voorbeeld').innerHTML=[3,5,7,10].map(n=>getalbeeld(n,'klein')).join('');
 }
+/* ---------- statistieken voor ouders ---------- */
+let statSpel='alle', statMaat='t';
+const mmss = s => `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+const DAGEN=['zo','ma','di','wo','do','vr','za'];
+$('#naarStat').onclick=()=>{ toonStat(); ga('statScherm'); };
+$('#statTerug').onclick=()=>{ zetInst(); ga('instellingen'); };
+$('#statMaat').querySelectorAll('button').forEach(b=>b.onclick=()=>{ statMaat=b.dataset.v; toonStat(); });
+$('#wisStat').onclick=e=>{ const b=e.currentTarget; if(b.dataset.zeker){ S.log=[]; S.foutTel={}; bewaar(); delete b.dataset.zeker; b.textContent='Statistieken gewist ✓'; toonStat(); } else { b.dataset.zeker=1; b.textContent='Tik nog eens om alles te wissen'; } };
+function toonStat(){
+  const log=(S.log||[]).filter(r=>statSpel==='alle'||r.s===statSpel);
+  // keuze spel
+  const sp=$('#statSpel'); sp.innerHTML='';
+  [['alle','Alle'],...SPEL_NAMEN.map(n=>[n,SPEL_ICO[n]+' '+SPEL_NAAM[n]])].forEach(([v,t])=>{ const b=document.createElement('button'); b.textContent=t; b.className=v===statSpel?'aan':''; b.onclick=()=>{ statSpel=v; toonStat(); }; sp.appendChild(b); });
+  $('#statMaat').querySelectorAll('button').forEach(b=>b.classList.toggle('aan',b.dataset.v===statMaat));
+  // kerncijfers
+  const laatste=log.slice(-5), eerste=log.slice(0,5);
+  const gem=(a,k)=>a.length?a.reduce((x,r)=>x+r[k],0)/a.length:0;
+  const vandaagN=log.filter(r=>r.d===vandaag()).length;
+  $('#statTegels').innerHTML = `<div><b>${log.length}</b><small>keer gespeeld</small><small>(${vandaagN} vandaag)</small></div>
+    <div><b>${log.length?mmss(gem(laatste,'t')):'–'}</b><small>gem. tijd</small><small>laatste 5 keer</small></div>
+    <div><b>${log.length?gem(laatste,'f').toFixed(1).replace('.',','):'–'}</b><small>gem. fouten</small><small>laatste 5 keer</small></div>`;
+  // per dag, laatste 14 dagen
+  const dagen=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); dagen.push(d); }
+  const reeks=dagen.map(d=>{ const k=vandaag(d), r=log.filter(x=>x.d===k); return {d, n:r.length, v:r.length?gem(r,statMaat):null}; });
+  $('#grafTitel').textContent = statMaat==='t' ? 'Tijd per spelletje' : 'Fouten per spelletje';
+  $('#grafUitleg').textContent = `Gemiddelde per dag, laatste 14 dagen${statSpel==='alle'?', alle spelletjes samen':' · '+SPEL_NAAM[statSpel]}. ${statMaat==='t'?'Lager = sneller.':'Lager = beter.'}`;
+  tekenGrafiek(reeks);
+  $('#grafTabel').innerHTML = `<table><tr><th>Dag</th><th>Keer</th><th>${statMaat==='t'?'Gem. tijd':'Gem. fouten'}</th></tr>${reeks.filter(r=>r.n).reverse().map(r=>`<tr><td>${DAGEN[r.d.getDay()]} ${r.d.getDate()}/${r.d.getMonth()+1}</td><td>${r.n}</td><td>${statMaat==='t'?mmss(r.v):r.v.toFixed(1).replace('.',',')}</td></tr>`).join('') || '<tr><td colspan="3">Nog geen gegevens</td></tr>'}</table>`;
+  // top fouten
+  const ft=Object.entries(S.foutTel||{}).filter(([k])=>statSpel==='alle'||k.startsWith(SPEL_NAAM[statSpel]+'|')).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const mx=ft.length?ft[0][1]:1;
+  $('#topFouten').innerHTML = ft.length ? ft.map(([k,n])=>{ const [sp2,lab]=k.split('|'); return `<div class="foutrij"><span>${esc(lab)}<small>${esc(sp2)}</small></span><span class="bar" style="width:${Math.max(6,n/mx*100)}%"></span><b>${n}</b></div>`; }).join('')
+    : '<p style="margin:0;opacity:.7">Nog geen fouten genoteerd. Knap! 🎉</p>';
+}
+function tekenGrafiek(reeks){
+  const box=$('#graf'), W=Math.max(280, box.clientWidth||320), H=200, L=40, R=10, T=12, B=30;
+  const vals=reeks.filter(r=>r.v!==null).map(r=>r.v);
+  if(!vals.length){ box.innerHTML='<p style="opacity:.7;margin:20px 0;text-align:center">Nog geen gegevens. Speel een paar spelletjes!</p>'; $('#grafInfo').textContent=''; return; }
+  let ymax=Math.max(...vals)*1.15 || 1;
+  if(statMaat==='t'){ const stap=ymax>300?120:ymax>120?60:30; ymax=Math.ceil(ymax/stap)*stap; } else ymax=Math.max(2,Math.ceil(ymax));
+  const x=i=>L+(W-L-R)*i/(reeks.length-1), y=v=>T+(H-T-B)*(1-v/ymax);
+  const ticks=[0,ymax/2,ymax];
+  let g=ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#e6e6e6"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="#667">${statMaat==='t'?mmss(t):Math.round(t*10)/10}</text>`).join('');
+  reeks.forEach((r,i)=>{ if((reeks.length-1-i)%2===0) g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#667">${r.d.getDate()}/${r.d.getMonth()+1}</text>`; });
+  // lijn enkel tussen opeenvolgende dagen met gegevens
+  let pad='', aan=false;
+  reeks.forEach((r,i)=>{ if(r.v===null){ aan=false; return; } pad+=(aan?'L':'M')+x(i).toFixed(1)+' '+y(r.v).toFixed(1)+' '; aan=true; });
+  g+=`<path d="${pad}" fill="none" stroke="#2e7bc4" stroke-width="2" stroke-linejoin="round"/>`;
+  reeks.forEach((r,i)=>{ if(r.v===null) return;
+    g+=`<circle cx="${x(i)}" cy="${y(r.v)}" r="5" fill="#2e7bc4" stroke="#fff" stroke-width="2"/><circle class="hit" data-i="${i}" cx="${x(i)}" cy="${y(r.v)}" r="16" fill="transparent" style="cursor:pointer"/>`; });
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafiek ${statMaat==='t'?'tijd':'fouten'} per dag">${g}</svg>`;
+  const info=i=>{ const r=reeks[i]; $('#grafInfo').textContent=`${DAGEN[r.d.getDay()]} ${r.d.getDate()}/${r.d.getMonth()+1}: ${statMaat==='t'?'gemiddeld '+mmss(r.v):'gemiddeld '+r.v.toFixed(1).replace('.',',')+' fouten'} (${r.n} keer gespeeld)`; };
+  box.querySelectorAll('.hit').forEach(c=>{ c.addEventListener('click',()=>info(+c.dataset.i)); c.addEventListener('mouseenter',()=>info(+c.dataset.i)); });
+  const laatsteI=reeks.map(r=>r.v!==null).lastIndexOf(true); info(laatsteI);
+}
 $('#resetSter').onclick=e=>{ const b=e.currentTarget; if(b.dataset.zeker){ S.sterren=0; bewaar(); b.textContent='Sterren staan op nul ✓'; delete b.dataset.zeker; } else { b.dataset.zeker=1; b.textContent='Tik nog eens om te bevestigen'; } };
 $('#printKnop').onclick=()=>{
   const max=+S.max, rij=[];
@@ -466,7 +569,7 @@ let spel = null;
 document.querySelectorAll('[data-spel]').forEach(b=>b.onclick=()=>{ if(ac&&ac.state==='suspended') ac.resume(); start(b.dataset.spel); });
 function start(naam, opties){
   stopTimers();
-  spel = Object.assign({naam, ronde:0, fouten:0}, SPELLEN[naam], opties||{});
+  spel = Object.assign({naam, ronde:0, fouten:0, t0:Date.now()}, SPELLEN[naam], opties||{});
   $('#spelTitel').textContent = spel.titel;
   $('#spelSterren').textContent = '⭐ '+S.sterren;
   ga('spel');
@@ -480,8 +583,17 @@ function volgende(){
 function bolletjes(){
   return `<div class="voortgang">${[...Array(RONDES)].map((_,i)=>`<b class="${i<spel.ronde-1?'ok':i===spel.ronde-1?'nu':''}"></b>`).join('')}</div>`;
 }
+function noteerFout(){
+  if(!spel || !spel.label) return;
+  S.foutTel = S.foutTel || {}; const k = SPEL_NAAM[spel.naam]+'|'+spel.label;
+  S.foutTel[k] = (S.foutTel[k]||0)+1; bewaar();
+}
+function vandaag(d=new Date()){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function einde(){
   const sterren = spel.fouten===0?3: spel.fouten<=3?2:1;
+  S.log = S.log || [];
+  S.log.push({d:vandaag(), s:spel.naam, t:Math.round((Date.now()-spel.t0)/1000), f:spel.fouten, m:+S.max});
+  if(S.log.length>1500) S.log=S.log.slice(-1500);
   ster(sterren); feest();
   let cadeau=false;
   if(sterren>=2){
@@ -521,7 +633,7 @@ function antwoordKnoppen(van, tot, juist, klaar){
     b.onclick=()=>{
       if(box.dataset.klaar) return;
       if(n===juist){ b.classList.add('goed'); box.dataset.klaar=1; goed(); klaar(fouteHier); }
-      else { b.classList.add('fout'); fouteHier++; spel.fouten++; fout(); later(()=>b.classList.add('uit'),350); }
+      else { b.classList.add('fout'); fouteHier++; noteerFout(); spel.fouten++; fout(); later(()=>b.classList.add('uit'),350); }
     };
     box.appendChild(b);
   }
@@ -546,6 +658,7 @@ const SPELLEN = {
     begin(){ this.reeks=getallenTrek(+S.max,RONDES); volgende(); },
     ronde_(){
       const max=+S.max, n=this.reeks[this.ronde-1];
+      spel.label=`Kerstbal ${n}`;
       // 3 afleiders dicht bij het getal, zodat goed kijken nodig is
       const dichtbij=[n-1,n+1,n-2,n+2,n-3,n+3].filter(x=>x>=1&&x<=max);
       const opties=schud([n,...schud(dichtbij.slice(0,4)).slice(0,3)]);
@@ -561,7 +674,7 @@ const SPELLEN = {
         d.onclick=()=>{
           if(klaar||d.classList.contains('uit')) return;
           if(g===n){ klaar=true; d.classList.add('goed'); goed(); later(volgende,1100); }
-          else { spel.fouten++; fout(); d.classList.add('fout'); later(()=>{ d.classList.remove('fout'); d.classList.add('uit'); },400); }
+          else { noteerFout(); spel.fouten++; fout(); d.classList.add('fout'); later(()=>{ d.classList.remove('fout'); d.classList.add('uit'); },400); }
         };
         $('#cadeaus').appendChild(d);
       });
@@ -583,6 +696,7 @@ const SPELLEN = {
     ronde_(){},
     flits(){
       const n=this.reeks[this.stuk], vak=$('#flitsvak');
+      spel.label=`Flitskaartje ${n}`;
       vak.innerHTML=`<div class="pop">${getalbeeld(n,'groot',KLEUREN[this.stuk%5])}</div>`;
       $('#antw').innerHTML='';
       later(()=>{
@@ -613,6 +727,7 @@ const SPELLEN = {
       this.vorige=a;
       const b=tot-a, links=Math.random()<.5;
       const bekend = links? a : b, juist = links? b : a;
+      spel.label=`${tot} = ${a} + ${b}`;
       const kamer = (x,q)=> q ? `<div class="kamer"><span class="q">?</span></div>`
                               : `<div class="kamer"><span>${x}</span>${getalbeeld(x,'klein',KLEUREN[2])}</div>`;
       $('#veld').innerHTML=`${bolletjes()}
@@ -700,7 +815,7 @@ const SPELLEN = {
             $('#fotoUitleg').innerHTML=`Tik twee vakjes die samen ${n} zijn.<br>Zo ontdek je de foto!`; },400);
         }
       } else {
-        spel.fouten++; fout(); this.slot=true;
+        spel.label=`Samen ${N}`; noteerFout(); spel.fouten++; fout(); this.slot=true;
         vakken[i].classList.add('fout'); vakken[j].classList.add('fout');
         later(()=>{ vakken[i].classList.remove('fout'); vakken[j].classList.remove('fout','sel'); this.slot=false; },600);
       }
@@ -715,7 +830,7 @@ const SPELLEN = {
     ronde_(){
       const max=+S.max; let s;
       do { s=maakSom(max); } while(this.vorige && this.vorige.a===s.a && this.vorige.b===s.b);
-      this.vorige=s;
+      this.vorige=s; spel.label=`${s.a} ${s.op} ${s.b} = ${s.c}`;
       $('#veld').innerHTML=`${bolletjes()}
         <div class="som pop">${s.a} ${s.op} ${s.b} = <span class="q">?</span></div>
         <div class="hulp" id="hulp"><button class="keuze klein" id="hulpKnop">💡 Hulp</button></div>`;

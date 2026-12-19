@@ -101,6 +101,16 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
 .cadeauKaart.goed{background:#d6f5e3;border-color:#1e9e5a;transform:scale(1.05)}
 .cadeauKaart.fout{animation:schud .35s;background:#ffd2d2}
 .cadeauKaart.uit{opacity:.25;pointer-events:none}
+.sterGetal{width:150px;height:144px;background:#f5b700;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);display:grid;place-items:center;margin-top:6px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.sterGetal span{font-size:50px;font-weight:900;color:#5a3d00;margin-top:14px}
+.cadeaus{padding-top:8px}
+.kerstbal{border-radius:50%;aspect-ratio:1;min-height:0;padding:0;border:0;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 28%),radial-gradient(circle at 50% 50%,var(--c),color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 6px 0 rgba(0,0,0,.25);overflow:visible}
+.kerstbal .dop{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:34px;height:16px;border-radius:4px;background:linear-gradient(#ffe08a,#c99700)}
+.kerstbal .dop::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:14px;height:12px;border:3px solid #c99700;border-bottom:0;border-radius:10px 10px 0 0}
+.kerstbal .glans{display:none}
+.kerstbal .gb,.kerstbal .blok,.kerstbal .dob{transform:scale(.9)}
+.kerstbal.goed{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 28%),#1e9e5a;transform:scale(1.06)}
+.kerstbal.fout{background:radial-gradient(circle,#ffb3b3,#d65c5c)}
 /* Deurtjes (oud) */
 .lift{background:#8fa3b8;border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;border:4px solid #5d7086}
 .deur{height:74px;border-radius:10px;background:#ececec;position:relative;overflow:hidden;font-size:34px;font-weight:800;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #c9c9c9}
@@ -223,7 +233,7 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
   <button class="dagtaak" id="dagtaak" style="width:100%;text-align:left"></button>
   <div class="menu">
     <div class="groep">Getalbeelden</div>
-    <button class="tegel" style="background:#d63031" data-spel="deurtjes"><span class="ico">🎁</span>Cadeautjes<small>welk getalbeeld?</small></button>
+    <button class="tegel" style="background:#d63031" data-spel="deurtjes"><span class="ico">🎄</span>Kerstballen<small>welk getalbeeld?</small></button>
     <button class="tegel" style="background:#e08e0b" data-spel="flits"><span class="ico">⚡</span>Flitskaartjes<small>wat zag je?</small></button>
     <div class="groep">Splitsen</div>
     <button class="tegel" style="background:#2e7bc4" data-spel="huis"><span class="ico">🏠</span>Splitshuisje<small>wat ontbreekt?</small></button>
@@ -381,7 +391,7 @@ function toonHome(){
   [5,6,7,8,9,10].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; b.className=String(n)===S.max?'aan':'';
     b.setAttribute('aria-label','Rekenen tot '+n); b.onclick=()=>{ S.max=String(n); bewaar(); toonHome(); }; o.appendChild(b); });
   const klaar=S.ronde||[], over=SPEL_NAMEN.length-klaar.length;
-  const KORT={deurtjes:'Cadeau',flits:'Flitsen',huis:'Huisje',foto:'Foto',sommen:'Sommen'};
+  const KORT={deurtjes:'Ballen',flits:'Flitsen',huis:'Huisje',foto:'Foto',sommen:'Sommen'};
   const gedaan=klaar.length;
   $('#dagtaak').innerHTML=`<div class="kop"><span class="cad">🎁</span><span style="flex:1"><b>${gedaan===0?'Speel alle 5 spelletjes':over===1?'Nog 1 spelletje!':'Al '+gedaan+' van de 5 gedaan'}</b>
     <small>${over===1?'Dan mag je een kerstcadeautje openen!':'Alle 5 klaar = een kerstcadeautje!'}</small>
@@ -392,8 +402,8 @@ function toonHome(){
   $('#albumSub').textContent=`${Math.min(S.album,PRENTEN.length)} van ${PRENTEN.length}`;
 }
 const SPEL_NAMEN=['deurtjes','flits','huis','foto','sommen'];
-const SPEL_NAAM={deurtjes:'Cadeautjes',flits:'Flitskaartjes',huis:'Splitshuisje',foto:'Fotosplitsing',sommen:'Plus en min'};
-const SPEL_ICO={deurtjes:'🎁',flits:'⚡',huis:'🏠',foto:'🖼️',sommen:'➕'};
+const SPEL_NAAM={deurtjes:'Kerstballen',flits:'Flitskaartjes',huis:'Splitshuisje',foto:'Fotosplitsing',sommen:'Plus en min'};
+const SPEL_ICO={deurtjes:'🎄',flits:'⚡',huis:'🏠',foto:'🖼️',sommen:'➕'};
 $('#naarAlbum').onclick=()=>{ toonAlbum(); ga('albumScherm'); };
 $('#dagtaak').onclick=()=>{ const n=SPEL_NAMEN.find(n=>!(S.ronde||[]).includes(n)); if(n) start(n); };
 function toonAlbum(){
@@ -523,7 +533,7 @@ function foto(){ return `<div class="foto">${PRENTEN[fotoIdx++ % PRENTEN.length]
 const SPELLEN = {
   /* 1. Cadeautjes: getal zien, juiste getalbeeld kiezen */
   deurtjes:{
-    titel:'Cadeautjes',
+    titel:'Kerstballen',
     begin(){ this.reeks=getallenTrek(+S.max,RONDES); volgende(); },
     ronde_(){
       const max=+S.max, n=this.reeks[this.ronde-1];
@@ -531,14 +541,14 @@ const SPELLEN = {
       const dichtbij=[n-1,n+1,n-2,n+2,n-3,n+3].filter(x=>x>=1&&x<=max);
       const opties=schud([n,...schud(dichtbij.slice(0,4)).slice(0,3)]);
       $('#veld').innerHTML = `${bolletjes()}
-        <div class="bal pop"><span>${n}</span></div>
-        <div class="vraag">Welk cadeautje hoort bij ${n}?</div>
+        <div class="sterGetal pop"><span>${n}</span></div>
+        <div class="vraag">Welke kerstbal hoort bij ${n}?</div>
         <div class="cadeaus" id="cadeaus"></div>`;
       let klaar=false;
       opties.forEach((g,i)=>{
-        const d=document.createElement('button'); d.className='cadeauKaart';
+        const d=document.createElement('button'); d.className='cadeauKaart kerstbal';
         d.style.setProperty('--c',['#d63031','#2e7bc4','#a83279','#e08e0b'][i]);
-        d.innerHTML=`<span class="strik"></span>${getalbeeld(g,'mid')}`;
+        d.innerHTML=`<span class="dop"></span><span class="glans"></span>${getalbeeld(g,'mid')}`;
         d.onclick=()=>{
           if(klaar||d.classList.contains('uit')) return;
           if(g===n){ klaar=true; d.classList.add('goed'); goed(); later(volgende,1100); }

@@ -126,6 +126,25 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
 .foutrij{display:grid;grid-template-columns:minmax(0,1fr) 90px 28px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:15px}
 .foutrij small{display:block;font-size:12px;opacity:.6}
 .foutrij .bar{height:10px;border-radius:0 4px 4px 0;background:#d63031}
+body.winter{background:radial-gradient(ellipse at top,#3d7fc4,#173a6b 70%) fixed;background-color:#173a6b}
+body.winter .slinger{background:radial-gradient(circle at 12px 6px,#bfe3ff 4px,transparent 5px) 0 0/48px 22px,radial-gradient(circle at 36px 10px,#ffffff 4px,transparent 5px) 0 0/48px 22px,linear-gradient(#9cc7ee,#9cc7ee) 0 4px/100% 3px no-repeat}
+.reeks{margin:8px auto 0;display:inline-block;background:rgba(255,255,255,.15);border-radius:14px;padding:6px 12px;font-size:15px}
+.slot{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
+.slot .doos{background:#fff;color:var(--ink);border-radius:22px;padding:20px;max-width:340px;width:100%;text-align:center}
+.slot input{font-size:28px;width:120px;text-align:center;padding:8px;border-radius:12px;border:2px solid #ccc;margin:10px 0;user-select:text;-webkit-user-select:text}
+.raster10{display:grid;gap:4px;margin-top:8px}
+.raster10 .rij{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;align-items:center}
+.raster10 .rij>b{font-size:18px;text-align:right}
+.raster10 .cellen{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.raster10 .cel{border-radius:6px;font-size:11px;font-weight:800;color:#fff;text-align:center;padding:5px 0;line-height:1.1}
+.raster10 .cel.grijs{background:#e4e4e4;color:#667}
+.raster10 .cel.groen{background:#1e9e5a}
+.raster10 .cel.oranje{background:#c77800}
+.raster10 .cel.rood{background:#c0392b}
+.legende{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;margin-top:10px}
+.legende span{display:inline-flex;align-items:center;gap:5px}
+.legende i{width:14px;height:14px;border-radius:4px;display:inline-block}
+textarea.back{width:100%;min-height:70px;font-size:12px;border-radius:10px;border:2px solid #ddd;padding:8px;user-select:text;-webkit-user-select:text}
 /* Deurtjes (oud) */
 .lift{background:#8fa3b8;border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;border:4px solid #5d7086}
 .deur{height:74px;border-radius:10px;background:#ececec;position:relative;overflow:hidden;font-size:34px;font-weight:800;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #c9c9c9}
@@ -241,8 +260,9 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
     <button class="rond" id="naarInst" aria-label="Instellingen">⚙️</button>
   </header>
   <div class="titel">
-    <h1>Kerst-rekenen 🎄</h1>
+    <h1 id="appTitel">Kerst-rekenen 🎄</h1>
     <p id="groet">Kies een spelletje</p>
+    <p class="reeks" id="reeks"></p>
   </div>
   <div class="ouder" id="ouder"><span>Alle spelletjes rekenen tot:</span></div>
   <button class="dagtaak" id="dagtaak" style="width:100%;text-align:left"></button>
@@ -255,7 +275,7 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
     <button class="tegel" style="background:#a83279" data-spel="foto"><span class="ico">🖼️</span>Fotosplitsing<small>samen maken ze…</small></button>
     <div class="groep">Sommen</div>
     <button class="tegel" style="background:#1e9e5a" data-spel="sommen"><span class="ico">➕</span>Plus en min<small id="sommenSub">sommen</small></button>
-    <button class="tegel" style="background:#7a4a24" id="naarAlbum"><span class="ico">🎁</span>Kerstalbum<small id="albumSub">0 van 12</small></button>
+    <button class="tegel" style="background:#7a4a24" id="naarAlbum"><span class="ico">🎁</span><span class="albumNaam">Kerstalbum</span><small id="albumSub">0 van 12</small></button>
   </div>
 </section>
 
@@ -303,6 +323,24 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
     <button class="knop" id="printKnop" style="font-size:18px;padding:12px 20px">🖨️ Werkblad maken</button>
   </div>
   <div class="inst">
+    <h3>Thema</h3>
+    <div class="seg" data-inst="thema"><button data-v="auto">automatisch</button><button data-v="kerst">kerst</button><button data-v="winter">winter</button></div>
+    <p style="margin:8px 0 0;font-size:14px;opacity:.7">Automatisch = kerst van 1 december tot Driekoningen, daarna winter.</p>
+  </div>
+  <div class="inst">
+    <h3>Ouderslot</h3>
+    <div class="seg" data-inst="slot"><button data-v="aan">aan</button><button data-v="uit">uit</button></div>
+    <p style="margin:8px 0 0;font-size:14px;opacity:.7">Voor ⚙️ moet eerst een maaltafelvraag opgelost worden.</p>
+  </div>
+  <div class="inst">
+    <h3>Back-up</h3>
+    <p style="margin:0 0 10px;opacity:.75">Bewaar de voortgang (sterren, album, statistieken) of zet ze over naar een ander toestel.</p>
+    <button class="knop" id="kopieerBack" style="font-size:16px;padding:10px 16px">📋 Kopieer back-up</button>
+    <textarea class="back" id="backTekst" placeholder="Plak hier een back-up om ze terug te zetten" style="margin-top:10px"></textarea>
+    <button class="knop" id="zetBack" style="font-size:16px;padding:10px 16px;margin-top:8px;background:#6c5ce7;box-shadow:0 4px 0 #4b3fb3">↩️ Zet back-up terug</button>
+    <p id="backInfo" style="margin:8px 0 0;font-size:14px;font-weight:700"></p>
+  </div>
+  <div class="inst">
     <h3>Sterren</h3>
     <button class="knop" id="resetSter" style="font-size:16px;padding:10px 16px;background:var(--rood);box-shadow:0 4px 0 #c94b4b">Sterren op nul zetten</button>
   </div>
@@ -330,6 +368,16 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
     <details><summary>Toon als tabel</summary><div id="grafTabel"></div></details>
   </div>
   <div class="inst">
+    <h3>Alle splitsingen</h3>
+    <p class="graf-uitleg" style="margin-top:0">Uit het splitshuisje en de fotosplitsing. Elke rij is een getal, elk vakje een splitsing.</p>
+    <div class="raster10" id="raster10"></div>
+    <div class="legende"><span><i style="background:#1e9e5a"></i>vlot (snel en juist)</span><span><i style="background:#c77800"></i>nog traag of weinig geoefend</span><span><i style="background:#c0392b"></i>fout, komt vaker terug</span><span><i style="background:#e4e4e4"></i>nog niet geoefend</span></div>
+  </div>
+  <div class="inst">
+    <h3>Juist, maar nog traag</h3>
+    <div id="traag"></div>
+  </div>
+  <div class="inst">
     <h3>Meest gemaakte fouten</h3>
     <div id="topFouten"></div>
   </div>
@@ -342,7 +390,7 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
 <section class="scherm" id="albumScherm">
   <header class="balk">
     <button class="rond" data-terug aria-label="Terug">🏠</button>
-    <h1>Kerstalbum</h1>
+    <h1 class="albumNaam">Kerstalbum</h1>
     <span style="width:48px"></span>
   </header>
   <p class="uitleg" id="albumUitleg"></p>
@@ -365,7 +413,7 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
 
 <script>
 /* ---------- opslag ---------- */
-const STD = {splitsMix:'aan',v:3,max:'8',ronde:[],album:0,naam:'',stijl:'blok',soort:'beide',flitsTijd:'1200',geluid:'aan',sterren:0};
+const STD = {thema:'auto',slot:'aan',splitsMix:'aan',v:3,max:'8',ronde:[],album:0,naam:'',stijl:'blok',soort:'beide',flitsTijd:'1200',geluid:'aan',sterren:0};
 let S = Object.assign({}, STD);
 try { Object.assign(S, JSON.parse(localStorage.getItem('rekenapp')||'{}')); } catch(e) {}
 if(S.v<2||!S.v){ S.stijl='blok'; }
@@ -441,6 +489,9 @@ document.querySelectorAll('[data-terug]').forEach(b=>b.onclick=()=>{ stopTimers(
 function toonHome(){
   $('#totaalSterren').textContent='⭐ '+S.sterren;
   $('#groet').textContent = S.naam ? `Dag ${S.naam}! Kies een spelletje` : 'Kies een spelletje';
+  const rk=reeksDagen(), rkEl=$('#reeks');
+  rkEl.innerHTML = rk>=2 ? `🔥 <b>${rk} dagen</b> na elkaar geoefend!${rk%7? ` Nog ${7-rk%7} voor een extra prent.`:''}` : `🔥 Oefen elke dag: na 7 dagen na elkaar krijg je een extra prent!`;
+  zetThema();
   $('#sommenSub').textContent = `tot ${S.max}`;
   const o=$('#ouder'); o.querySelectorAll('button').forEach(b=>b.remove());
   [5,6,7,8,9,10].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; b.className=String(n)===S.max?'aan':'';
@@ -485,7 +536,31 @@ function stopTimers(){ timers.forEach(clearTimeout); timers=[]; }
 function ster(n=1){ S.sterren+=n; bewaar(); $('#spelSterren').textContent='⭐ '+S.sterren; }
 
 /* ---------- instellingen ---------- */
-$('#naarInst').onclick=()=>{ zetInst(); ga('instellingen'); };
+$('#naarInst').onclick=()=>{ if(S.slot==='uit') { zetInst(); return ga('instellingen'); } ouderslot(()=>{ zetInst(); ga('instellingen'); }); };
+function ouderslot(ok){
+  const a=rnd(6,9), b=rnd(6,9), d=document.createElement('div'); d.className='slot';
+  d.innerHTML=`<div class="doos"><h3 style="margin:0">Alleen voor ouders 🔒</h3><p style="margin:8px 0 0">Hoeveel is ${a} × ${b}?</p>
+    <input type="number" inputmode="numeric" id="slotIn" aria-label="Antwoord"><br>
+    <button class="knop groen" id="slotOk" style="font-size:18px;padding:10px 20px">OK</button>
+    <button class="knop klein2" id="slotNee" style="font-size:16px">Annuleer</button><p id="slotMsg" style="color:#c0392b;font-weight:700;margin:8px 0 0"></p></div>`;
+  document.body.appendChild(d); const inp=d.querySelector('#slotIn'); setTimeout(()=>inp.focus(),50);
+  const check=()=>{ if(+inp.value===a*b){ d.remove(); ok(); } else { d.querySelector('#slotMsg').textContent='Dat is niet juist.'; inp.value=''; } };
+  d.querySelector('#slotOk').onclick=check; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
+  d.querySelector('#slotNee').onclick=()=>d.remove();
+}
+$('#kopieerBack').onclick=async()=>{
+  const code='REKENAPP1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  $('#backTekst').value=code;
+  try{ await navigator.clipboard.writeText(code); $('#backInfo').textContent='Gekopieerd! Plak het in een notitie of bericht om te bewaren.'; }
+  catch(e){ $('#backTekst').select(); $('#backInfo').textContent='Selecteer de tekst hierboven en kopieer ze zelf.'; }
+};
+$('#zetBack').onclick=e=>{
+  const b=e.currentTarget, t=$('#backTekst').value.trim();
+  if(!t.startsWith('REKENAPP1:')){ $('#backInfo').textContent='Dit is geen geldige back-up.'; return; }
+  if(!b.dataset.zeker){ b.dataset.zeker=1; b.textContent='Tik nog eens: huidige voortgang wordt vervangen'; return; }
+  try{ const nieuw=JSON.parse(decodeURIComponent(escape(atob(t.slice(10))))); S=Object.assign({},STD,nieuw); bewaar(); $('#backInfo').textContent='Back-up teruggezet ✓'; delete b.dataset.zeker; b.textContent='↩️ Zet back-up terug'; zetInst(); toonHome(); }
+  catch(err){ $('#backInfo').textContent='Deze back-up kon niet gelezen worden.'; }
+};
 $('#naam').oninput=e=>{ S.naam=e.target.value.trim(); bewaar(); };
 function zetInst(){
   $('#naam').value=S.naam;
@@ -493,13 +568,29 @@ function zetInst(){
     const k=seg.dataset.inst;
     seg.querySelectorAll('button').forEach(b=>{
       b.classList.toggle('aan', b.dataset.v===S[k]);
-      b.onclick=()=>{ S[k]=b.dataset.v; bewaar(); zetInst(); };
+      b.onclick=()=>{ S[k]=b.dataset.v; bewaar(); zetInst(); zetThema(); };
     });
   });
   $('#voorbeeld').innerHTML=[3,5,7,10].map(n=>getalbeeld(n,'klein')).join('');
 }
 /* ---------- statistieken voor ouders ---------- */
 let statSpel='alle', statMaat='t';
+const sec1 = s => (Math.round(s*10)/10).toString().replace('.',',')+' s';
+function feitStatus(f){ if(!f || !(f.n+f.f)) return 'grijs'; if(f.zw) return 'rood'; const t=f.t.length? f.t.reduce((x,y)=>x+y,0)/f.t.length : 99; return (t>5 || f.t.length<2) ? 'oranje' : 'groen'; }
+function tekenRaster(){
+  let h=''; for(let tot=3; tot<=10; tot++){ let c='';
+    for(let a=1;a<=9;a++){ if(a>=tot){ c+='<span></span>'; continue; } const f=S.feit[`s${tot}-${Math.min(a,tot-a)}`], st=feitStatus(f);
+      c+=`<span class="cel ${st}" title="${tot} = ${a} + ${tot-a}">${a}+${tot-a}</span>`; }
+    h+=`<div class="rij"><b>${tot}</b><div class="cellen">${c}</div></div>`; }
+  $('#raster10').innerHTML=h;
+}
+function toonTraag(){
+  const naam={b:'Kerstballen',g:'Flitskaartjes',s:'Splitsen',p:'Plus en min',m:'Plus en min'};
+  const lijst=Object.entries(S.feit).filter(([k,f])=>f.t.length>=2 && !f.zw && (statSpel==='alle'||f.g===statSpel)).map(([k,f])=>[f, f.t.reduce((x,y)=>x+y,0)/f.t.length]).filter(([f,t])=>t>=3).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const mx=lijst.length?lijst[0][1]:1;
+  $('#traag').innerHTML = lijst.length ? lijst.map(([f,t])=>`<div class="foutrij"><span>${esc(f.l||'')}<small>${esc(SPEL_NAAM[f.g]||'')}</small></span><span class="bar" style="width:${Math.max(6,t/mx*100)}%;background:#c77800"></span><b style="font-size:13px">${sec1(t)}</b></div>`).join('')
+    : '<p style="margin:0;opacity:.7">Nog niets traags gevonden (vanaf 3 seconden per antwoord, minstens 2 keer gemeten).</p>';
+}
 const mmss = s => `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
 const DAGEN=['zo','ma','di','wo','do','vr','za'];
 $('#naarStat').onclick=()=>{ toonStat(); ga('statScherm'); };
@@ -514,18 +605,19 @@ function toonStat(){
   $('#statMaat').querySelectorAll('button').forEach(b=>b.classList.toggle('aan',b.dataset.v===statMaat));
   // kerncijfers
   const laatste=log.slice(-5), eerste=log.slice(0,5);
-  const gem=(a,k)=>a.length?a.reduce((x,r)=>x+r[k],0)/a.length:0;
+  const gem=(a,k)=>{ const v=a.map(r=> k==='t' ? (r.a!=null?r.a:null) : r[k]).filter(x=>x!=null); return v.length? v.reduce((x,y)=>x+y,0)/v.length : null; };
   const vandaagN=log.filter(r=>r.d===vandaag()).length;
   $('#statTegels').innerHTML = `<div><b>${log.length}</b><small>keer gespeeld</small><small>(${vandaagN} vandaag)</small></div>
-    <div><b>${log.length?mmss(gem(laatste,'t')):'–'}</b><small>gem. tijd</small><small>laatste 5 keer</small></div>
-    <div><b>${log.length?gem(laatste,'f').toFixed(1).replace('.',','):'–'}</b><small>gem. fouten</small><small>laatste 5 keer</small></div>`;
+    <div><b>${gem(laatste,'t')!=null?sec1(gem(laatste,'t')):'–'}</b><small>sec. per antwoord</small><small>laatste 5 keer</small></div>
+    <div><b>${gem(laatste,'f')!=null?gem(laatste,'f').toFixed(1).replace('.',','):'–'}</b><small>fouten per spel</small><small>laatste 5 keer</small></div>`;
   // per dag, laatste 14 dagen
   const dagen=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); dagen.push(d); }
   const reeks=dagen.map(d=>{ const k=vandaag(d), r=log.filter(x=>x.d===k); return {d, n:r.length, v:r.length?gem(r,statMaat):null}; });
-  $('#grafTitel').textContent = statMaat==='t' ? 'Tijd per spelletje' : 'Fouten per spelletje';
+  $('#grafTitel').textContent = statMaat==='t' ? 'Tijd per antwoord' : 'Fouten per spelletje';
+  tekenRaster(); toonTraag();
   $('#grafUitleg').textContent = `Gemiddelde per dag, laatste 14 dagen${statSpel==='alle'?', alle spelletjes samen':' · '+SPEL_NAAM[statSpel]}. ${statMaat==='t'?'Lager = sneller.':'Lager = beter.'}`;
   tekenGrafiek(reeks);
-  $('#grafTabel').innerHTML = `<table><tr><th>Dag</th><th>Keer</th><th>${statMaat==='t'?'Gem. tijd':'Gem. fouten'}</th></tr>${reeks.filter(r=>r.n).reverse().map(r=>`<tr><td>${DAGEN[r.d.getDay()]} ${r.d.getDate()}/${r.d.getMonth()+1}</td><td>${r.n}</td><td>${statMaat==='t'?mmss(r.v):r.v.toFixed(1).replace('.',',')}</td></tr>`).join('') || '<tr><td colspan="3">Nog geen gegevens</td></tr>'}</table>`;
+  $('#grafTabel').innerHTML = `<table><tr><th>Dag</th><th>Keer</th><th>${statMaat==='t'?'Sec. per antwoord':'Gem. fouten'}</th></tr>${reeks.filter(r=>r.n).reverse().map(r=>`<tr><td>${DAGEN[r.d.getDay()]} ${r.d.getDate()}/${r.d.getMonth()+1}</td><td>${r.n}</td><td>${statMaat==='t'?sec1(r.v):r.v.toFixed(1).replace('.',',')}</td></tr>`).join('') || '<tr><td colspan="3">Nog geen gegevens</td></tr>'}</table>`;
   // top fouten
   const ft=Object.entries(S.foutTel||{}).filter(([k])=>statSpel==='alle'||k.startsWith(SPEL_NAAM[statSpel]+'|')).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const mx=ft.length?ft[0][1]:1;
@@ -537,10 +629,10 @@ function tekenGrafiek(reeks){
   const vals=reeks.filter(r=>r.v!==null).map(r=>r.v);
   if(!vals.length){ box.innerHTML='<p style="opacity:.7;margin:20px 0;text-align:center">Nog geen gegevens. Speel een paar spelletjes!</p>'; $('#grafInfo').textContent=''; return; }
   let ymax=Math.max(...vals)*1.15 || 1;
-  if(statMaat==='t'){ const stap=ymax>300?120:ymax>120?60:30; ymax=Math.ceil(ymax/stap)*stap; } else ymax=Math.max(2,Math.ceil(ymax));
+  ymax=Math.max(2,Math.ceil(ymax));
   const x=i=>L+(W-L-R)*i/(reeks.length-1), y=v=>T+(H-T-B)*(1-v/ymax);
   const ticks=[0,ymax/2,ymax];
-  let g=ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#e6e6e6"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="#667">${statMaat==='t'?mmss(t):Math.round(t*10)/10}</text>`).join('');
+  let g=ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#e6e6e6"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="#667">${statMaat==='t'?sec1(t):Math.round(t*10)/10}</text>`).join('');
   reeks.forEach((r,i)=>{ if((reeks.length-1-i)%2===0) g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#667">${r.d.getDate()}/${r.d.getMonth()+1}</text>`; });
   // lijn enkel tussen opeenvolgende dagen met gegevens
   let pad='', aan=false;
@@ -549,7 +641,7 @@ function tekenGrafiek(reeks){
   reeks.forEach((r,i)=>{ if(r.v===null) return;
     g+=`<circle cx="${x(i)}" cy="${y(r.v)}" r="5" fill="#2e7bc4" stroke="#fff" stroke-width="2"/><circle class="hit" data-i="${i}" cx="${x(i)}" cy="${y(r.v)}" r="16" fill="transparent" style="cursor:pointer"/>`; });
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafiek ${statMaat==='t'?'tijd':'fouten'} per dag">${g}</svg>`;
-  const info=i=>{ const r=reeks[i]; $('#grafInfo').textContent=`${DAGEN[r.d.getDay()]} ${r.d.getDate()}/${r.d.getMonth()+1}: ${statMaat==='t'?'gemiddeld '+mmss(r.v):'gemiddeld '+r.v.toFixed(1).replace('.',',')+' fouten'} (${r.n} keer gespeeld)`; };
+  const info=i=>{ const r=reeks[i]; $('#grafInfo').textContent=`${DAGEN[r.d.getDay()]} ${r.d.getDate()}/${r.d.getMonth()+1}: ${statMaat==='t'?'gemiddeld '+sec1(r.v)+' per antwoord':'gemiddeld '+r.v.toFixed(1).replace('.',',')+' fouten'} (${r.n} keer gespeeld)`; };
   box.querySelectorAll('.hit').forEach(c=>{ c.addEventListener('click',()=>info(+c.dataset.i)); c.addEventListener('mouseenter',()=>info(+c.dataset.i)); });
   const laatsteI=reeks.map(r=>r.v!==null).lastIndexOf(true); info(laatsteI);
 }
@@ -583,17 +675,49 @@ function volgende(){
 function bolletjes(){
   return `<div class="voortgang">${[...Array(RONDES)].map((_,i)=>`<b class="${i<spel.ronde-1?'ok':i===spel.ronde-1?'nu':''}"></b>`).join('')}</div>`;
 }
+/* ---------- leergeheugen per opgave (herhaling van fouten + tijd per antwoord) ---------- */
+S.feit = S.feit || {};
+function vraag(key, label){ spel.key=key; spel.label=label; spel.tVraag=Date.now(); spel.foutHier=0; }
+function feitVan(k){ return S.feit[k] || (S.feit[k]={n:0,f:0,r:0,t:[],l:spel.label,g:spel.naam}); }
+function feitFout(){ if(!spel.key) return; const f=feitVan(spel.key); f.f++; f.r=0; f.zw=1; f.l=spel.label; spel.foutHier=(spel.foutHier||0)+1; noteerFout(); bewaar(); }
+function feitGoed(){
+  if(!spel.key) return; const sec=Math.min(60,(Date.now()-(spel.tVraag||Date.now()))/1000), f=feitVan(spel.key);
+  f.n++; f.l=spel.label;
+  if(!spel.foutHier){ f.r++; f.t.push(Math.round(sec*10)/10); if(f.t.length>5) f.t.shift(); if(f.zw && f.r>=3) f.zw=0; }
+  (spel.antw=spel.antw||[]).push(sec); bewaar();
+}
+// 40% kans om een opgave te kiezen die nog 'zwak' is (fout gegaan en nog geen 3x na elkaar juist)
+function kiesZwak(prefix, ok){ const k=Object.keys(S.feit).filter(k=>k.startsWith(prefix)&&S.feit[k].zw&&ok(k)); return k.length && Math.random()<.4 ? k[rnd(0,k.length-1)] : null; }
 function noteerFout(){
   if(!spel || !spel.label) return;
   S.foutTel = S.foutTel || {}; const k = SPEL_NAAM[spel.naam]+'|'+spel.label;
   S.foutTel[k] = (S.foutTel[k]||0)+1; bewaar();
 }
+function isWinter(){
+  if(S.thema==='kerst') return false; if(S.thema==='winter') return true;
+  const d=new Date(), m=d.getMonth()+1, dag=d.getDate();
+  return !( (m===12) || (m===1 && dag<=6) ); // kerst van 1 december tot Driekoningen
+}
+function zetThema(){
+  const w=isWinter(); document.body.classList.toggle('winter',w);
+  $('#appTitel').textContent = w ? 'Winter-rekenen ❄️' : 'Kerst-rekenen 🎄';
+  document.querySelectorAll('.albumNaam').forEach(e=>e.textContent = w ? 'Prentenalbum' : 'Kerstalbum');
+}
+function reeksDagen(){
+  const dagen=new Set((S.log||[]).map(r=>r.d)); const d=new Date(); let n=0;
+  if(!dagen.has(vandaag(d))) d.setDate(d.getDate()-1);
+  while(dagen.has(vandaag(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
 function vandaag(d=new Date()){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function einde(){
   const sterren = spel.fouten===0?3: spel.fouten<=3?2:1;
   S.log = S.log || [];
-  S.log.push({d:vandaag(), s:spel.naam, t:Math.round((Date.now()-spel.t0)/1000), f:spel.fouten, m:+S.max});
+  const aw=spel.antw||[];
+  S.log.push({d:vandaag(), s:spel.naam, t:Math.round((Date.now()-spel.t0)/1000), a: aw.length?Math.round(aw.reduce((x,y)=>x+y,0)/aw.length*10)/10:null, f:spel.fouten, m:+S.max});
   if(S.log.length>1500) S.log=S.log.slice(-1500);
+  let bonus=null; const rk=reeksDagen();
+  if(rk>=7 && rk%7===0 && S.bonusDag!==vandaag()){ S.bonusDag=vandaag(); const dicht=PRENTEN.filter(p=>!isOpen(p)); if(dicht.length){ bonus=dicht[0]; S.open.push(bonus.naam); } }
   ster(sterren); feest();
   let cadeau=false;
   if(sterren>=2){
@@ -613,6 +737,7 @@ function einde(){
     <h2>${sterren===3?'Alles juist!':'Goed gewerkt!'}</h2>
     <p class="uitleg">${S.naam?esc(S.naam)+', je':'Je'} verdiende ${sterren} ${sterren===1?'ster':'sterren'}.</p>
     ${sterren<2?'<p class="uitleg">Met 2 sterren krijgt dit spelletje een vinkje ✓</p>':''}
+    ${bonus?`<p class="uitleg" style="font-weight:800;font-size:19px">🔥 ${reeksDagen()} dagen na elkaar geoefend!<br>Je kreeg een extra prent: ${esc(bonus.naam)} 🎉</p>`:''}
     ${cadeau?'':`<div class="voortgang5">${SPEL_NAMEN.map(n=>`<i class="${(S.ronde||[]).includes(n)?'ok':''}">${SPEL_ICO[n]}</i>`).join('')}</div>`}
     ${cadeau?'<button class="knop groen" id="cadeau">🎁 Open je cadeautje!</button>'
       : volgendSpel ? `<button class="knop groen volgendeKnop" id="volgend">Nu: ${SPEL_ICO[volgendSpel]} ${SPEL_NAAM[volgendSpel]} ▶<small>nog ${5-(S.ronde||[]).length} voor je cadeautje 🎁</small></button>` : ''}
@@ -632,8 +757,8 @@ function antwoordKnoppen(van, tot, juist, klaar){
     const b=document.createElement('button'); b.className='ant'; b.textContent=n;
     b.onclick=()=>{
       if(box.dataset.klaar) return;
-      if(n===juist){ b.classList.add('goed'); box.dataset.klaar=1; goed(); klaar(fouteHier); }
-      else { b.classList.add('fout'); fouteHier++; noteerFout(); spel.fouten++; fout(); later(()=>b.classList.add('uit'),350); }
+      if(n===juist){ b.classList.add('goed'); box.dataset.klaar=1; feitGoed(); goed(); klaar(fouteHier); }
+      else { b.classList.add('fout'); fouteHier++; feitFout(); spel.fouten++; fout(); later(()=>b.classList.add('uit'),350); }
     };
     box.appendChild(b);
   }
@@ -657,8 +782,8 @@ const SPELLEN = {
     titel:'Kerstballen',
     begin(){ this.reeks=getallenTrek(+S.max,RONDES); volgende(); },
     ronde_(){
-      const max=+S.max, n=this.reeks[this.ronde-1];
-      spel.label=`Kerstbal ${n}`;
+      const max=+S.max, zw=kiesZwak('b',k=>+k.slice(1)<=max), n= zw? +zw.slice(1) : this.reeks[this.ronde-1];
+      vraag('b'+n, `Kerstbal ${n}`);
       // 3 afleiders dicht bij het getal, zodat goed kijken nodig is
       const dichtbij=[n-1,n+1,n-2,n+2,n-3,n+3].filter(x=>x>=1&&x<=max);
       const opties=schud([n,...schud(dichtbij.slice(0,4)).slice(0,3)]);
@@ -673,8 +798,8 @@ const SPELLEN = {
         d.innerHTML=`<span class="dop"></span><span class="glans"></span>${getalbeeld(g,'mid')}`;
         d.onclick=()=>{
           if(klaar||d.classList.contains('uit')) return;
-          if(g===n){ klaar=true; d.classList.add('goed'); goed(); later(volgende,1100); }
-          else { noteerFout(); spel.fouten++; fout(); d.classList.add('fout'); later(()=>{ d.classList.remove('fout'); d.classList.add('uit'); },400); }
+          if(g===n){ klaar=true; d.classList.add('goed'); feitGoed(); goed(); later(volgende,1100); }
+          else { feitFout(); spel.fouten++; fout(); d.classList.add('fout'); later(()=>{ d.classList.remove('fout'); d.classList.add('uit'); },400); }
         };
         $('#cadeaus').appendChild(d);
       });
@@ -695,12 +820,11 @@ const SPELLEN = {
     },
     ronde_(){},
     flits(){
-      const n=this.reeks[this.stuk], vak=$('#flitsvak');
-      spel.label=`Flitskaartje ${n}`;
+      const zw=kiesZwak('g',k=>+k.slice(1)<=+S.max), n= zw? +zw.slice(1) : this.reeks[this.stuk], vak=$('#flitsvak');
       vak.innerHTML=`<div class="pop">${getalbeeld(n,'groot',KLEUREN[this.stuk%5])}</div>`;
       $('#antw').innerHTML='';
       later(()=>{
-        vak.innerHTML='<div class="vraag">Welk getal zag je? 🤔</div>';
+        vak.innerHTML='<div class="vraag">Welk getal zag je? 🤔</div>'; vraag('g'+n, `Flitskaartje ${n}`);
         $('#antw').appendChild(antwoordKnoppen(1,+S.max,n,(f)=>{
           vak.innerHTML=`<div class="pop">${getalbeeld(n,'groot',KLEUREN[this.stuk%5])}</div>`;
           if(f===0) document.querySelectorAll('#puzzel .stukken div')[this.volgorde()].classList.add('weg');
@@ -724,10 +848,12 @@ const SPELLEN = {
       if(true){ do { tot=rnd(3,max); } while(tot===this.vorigTot && max>3); }
       this.vorigTot=tot;
       let a; do { a=rnd(1,tot-1); } while(this.vorige===a && tot>2);
+      const zw=kiesZwak('s',k=>+k.slice(1).split('-')[0]<=max);
+      if(zw){ const [t2,a2]=zw.slice(1).split('-').map(Number); tot=t2; a=Math.random()<.5?a2:t2-a2; }
       this.vorige=a;
       const b=tot-a, links=Math.random()<.5;
       const bekend = links? a : b, juist = links? b : a;
-      spel.label=`${tot} = ${a} + ${b}`;
+      vraag(`s${tot}-${Math.min(a,b)}`, `${tot} = ${Math.min(a,b)} + ${Math.max(a,b)}`);
       const kamer = (x,q)=> q ? `<div class="kamer"><span class="q">?</span></div>`
                               : `<div class="kamer"><span>${x}</span>${getalbeeld(x,'klein',KLEUREN[2])}</div>`;
       $('#veld').innerHTML=`${bolletjes()}
@@ -753,7 +879,7 @@ const SPELLEN = {
         let N=max; if(mix){ do { N=rnd(4,max); } while(N===vorig && max>4); vorig=N; }
         const a=rnd(1,N-1); tegels.push(a, N-a);
       }
-      this.tegels=schud(tegels); this.sel=null; this.over=8; this.wegSet=new Set(); this.slot=false;
+      this.tegels=schud(tegels); this.sel=null; this.over=8; this.wegSet=new Set(); this.slot=false; spel.tVraag=Date.now(); spel.foutHier=0;
       const N = mix ? this.volgendeN() : max; this.keuze=String(N);
       $('#veld').innerHTML=`<div class="samenBord pop" id="samenN">Samen <b>${N}</b></div>
         <div class="fotoveld">${foto()}<div class="raster" id="raster"></div></div>
@@ -805,6 +931,7 @@ const SPELLEN = {
       const N=+this.keuze, j=this.sel, vakken=$('#raster').children;
       this.sel=null;
       if(this.tegels[i]+this.tegels[j]===N){
+        { const x=this.tegels[i], y=this.tegels[j]; spel.key=`s${N}-${Math.min(x,y)}`; spel.label=`${N} = ${Math.min(x,y)} + ${Math.max(x,y)}`; feitGoed(); spel.tVraag=Date.now(); spel.foutHier=0; }
         this.wegSet.add(i); this.wegSet.add(j);
         vakken[i].classList.add('weg'); vakken[j].classList.add('weg'); vakken[j].classList.remove('sel');
         goed(); this.over--;
@@ -815,7 +942,7 @@ const SPELLEN = {
             $('#fotoUitleg').innerHTML=`Tik twee vakjes die samen ${n} zijn.<br>Zo ontdek je de foto!`; },400);
         }
       } else {
-        spel.label=`Samen ${N}`; noteerFout(); spel.fouten++; fout(); this.slot=true;
+        spel.key='f'+N; spel.label=`Samen ${N}`; feitFout(); spel.foutHier=0; spel.fouten++; fout(); this.slot=true;
         vakken[i].classList.add('fout'); vakken[j].classList.add('fout');
         later(()=>{ vakken[i].classList.remove('fout'); vakken[j].classList.remove('fout','sel'); this.slot=false; },600);
       }
@@ -830,7 +957,10 @@ const SPELLEN = {
     ronde_(){
       const max=+S.max; let s;
       do { s=maakSom(max); } while(this.vorige && this.vorige.a===s.a && this.vorige.b===s.b);
-      this.vorige=s; spel.label=`${s.a} ${s.op} ${s.b} = ${s.c}`;
+      const pre = S.soort==='plus'?'p':S.soort==='min'?'m':'';
+      const zw=kiesZwak(pre, k=>/^[pm]/.test(k) && +k.slice(1).split('-')[0]<=max && +k.slice(1).split('-')[1]<=max);
+      if(zw){ const [a,b]=zw.slice(1).split('-').map(Number), op=zw[0]==='p'?'+':'−'; s={a,b,op,c: op==='+'?a+b:a-b}; }
+      this.vorige=s; vraag((s.op==='+'?'p':'m')+s.a+'-'+s.b, `${s.a} ${s.op} ${s.b} = ${s.c}`);
       $('#veld').innerHTML=`${bolletjes()}
         <div class="som pop">${s.a} ${s.op} ${s.b} = <span class="q">?</span></div>
         <div class="hulp" id="hulp"><button class="keuze klein" id="hulpKnop">💡 Hulp</button></div>`;

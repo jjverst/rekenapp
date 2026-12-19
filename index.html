@@ -111,6 +111,8 @@ header.balk h1{font-size:22px;margin:0;flex:1;text-align:center}
 .kerstbal .gb,.kerstbal .blok,.kerstbal .dob{transform:scale(.9)}
 .kerstbal.goed{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 28%),#1e9e5a;transform:scale(1.06)}
 .kerstbal.fout{background:radial-gradient(circle,#ffb3b3,#d65c5c)}
+.samenBord{background:#f5b700;color:#3b2a00;border:4px solid #fff;border-radius:22px;padding:6px 26px;font-size:30px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.25);display:flex;align-items:center;gap:12px}
+.samenBord b{font-size:56px;line-height:1;background:#fff;color:#d63031;border-radius:14px;padding:2px 16px}
 /* Deurtjes (oud) */
 .lift{background:#8fa3b8;border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;border:4px solid #5d7086}
 .deur{height:74px;border-radius:10px;background:#ececec;position:relative;overflow:hidden;font-size:34px;font-weight:800;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #c9c9c9}
@@ -631,7 +633,7 @@ const SPELLEN = {
       }
       this.tegels=schud(tegels); this.sel=null; this.over=8; this.wegSet=new Set(); this.slot=false;
       const N = mix ? this.volgendeN() : max; this.keuze=String(N);
-      $('#veld').innerHTML=`<div class="vraag pop" id="samenN">Samen ${N} 🧩</div>
+      $('#veld').innerHTML=`<div class="samenBord pop" id="samenN">Samen <b>${N}</b></div>
         <div class="fotoveld">${foto()}<div class="raster" id="raster"></div></div>
         <p class="uitleg" id="fotoUitleg">Tik twee vakjes die samen ${N} zijn.<br>Zo ontdek je de foto!</p>
         <div class="seg" style="justify-content:center"><button id="wissel" style="color:var(--ink);background:#fff;border-radius:12px;padding:10px 14px;font-size:16px;font-weight:700">🔁 getallen / getalbeelden</button></div>`;
@@ -687,7 +689,7 @@ const SPELLEN = {
         if(this.over===0){ this.wegSet=null; later(einde,1500); }
         else if(true){
           const n=this.volgendeN(); if(!n){ this.wegSet=null; return later(einde,1200); } this.keuze=String(n);
-          later(()=>{ const h=$('#samenN'); h.textContent=`Samen ${n} 🧩`; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
+          later(()=>{ const h=$('#samenN'); h.innerHTML=`Samen <b>${n}</b>`; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
             $('#fotoUitleg').innerHTML=`Tik twee vakjes die samen ${n} zijn.<br>Zo ontdek je de foto!`; },400);
         }
       } else {
@@ -715,7 +717,7 @@ const SPELLEN = {
           ? `${getalbeeld(s.a,'klein',KLEUREN[0])}<b style="font-size:28px">+</b>${getalbeeld(s.b,'klein',KLEUREN[1])}`
           : `${getalbeeld(s.a,'klein',KLEUREN[0])}<b style="font-size:20px">streep er ${s.b} weg</b>`;
       };
-      $('#veld').appendChild(antwoordKnoppen(1,max,s.c,()=>{
+      $('#veld').appendChild(antwoordKnoppen(S.soort==='plus'?1:0,max,s.c,()=>{
         $('.som .q').textContent=s.c; $('.som .q').style.color='var(--groen)';
         later(volgende,1000);
       }));
@@ -726,7 +728,7 @@ function maakSom(max){
   let op = S.soort==='plus'?'+': S.soort==='min'?'−': (Math.random()<.5?'+':'−');
   // geen nul: niet +0, niet −0 en geen uitkomst 0
   if(op==='+'){ const c=rnd(2,max), a=rnd(1,c-1), b=c-a; return {a,b,op,c}; }
-  const a=rnd(2,max), b=rnd(1,a-1);
+  const a=rnd(2,max), b = Math.random()<.15 ? a : rnd(1,a-1); // af en toe 5 − 5
   return {a,b,op,c:a-b};
 }
 

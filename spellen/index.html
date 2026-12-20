@@ -681,7 +681,7 @@ function schakel(btn, sleutel, na) { btn.classList.toggle('aan', !!S[sleutel]); 
 function toonInst() {
   schakel($('#tStem'), 'stem', () => S.stem && zeg('lof2'));
   schakel($('#tGeluid'), 'geluid');
-  $('#stemInfo').textContent = 'De stem gebruikt opgenomen zinnetjes.' + (iosStem ? ` Reservestem van de iPhone: ${iosStem.name}.` : '');
+  $('#stemInfo').textContent = 'De stem is een Vlaamse Google-stem (opgenomen zinnetjes).' + (iosStem ? ` Reservestem van de iPhone: ${iosStem.name}.` : '');
   seg('#sNul', [0, .05, .1, .2], 'nul', w => ({0: 'nooit', .05: 'zelden', .1: 'soms', .2: 'vaker'})[w]);
   seg('#sOpg', [3, 4, 5, 6, 8], 'opg');
   $('#naamKnop').textContent = S.naam ? `Naam: ${S.naam}` : 'Naam ingeven';

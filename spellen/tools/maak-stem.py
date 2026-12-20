@@ -18,7 +18,7 @@ for k, t in zinnen.items():
             subprocess.run([args[1], '-m', args[2], '--length-scale', '1.05', '-f', w.name], input=t.encode(), check=True, capture_output=True)
             subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-codec:a', 'libmp3lame', '-q:a', '5', doel], check=True)
     else:
-        stem = args[1] if len(args) > 1 else 'nl-BE-Chirp3-HD-Aoede'
+        stem = args[1] if len(args) > 1 else 'nl-BE-Chirp3-HD-Zephyr'
         body = json.dumps({'input': {'text': t}, 'voice': {'languageCode': 'nl-BE', 'name': stem},
                            'audioConfig': {'audioEncoding': 'MP3'}}).encode()
         req = urllib.request.Request('https://texttospeech.googleapis.com/v1/text:synthesize', data=body,

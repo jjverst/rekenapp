@@ -10,12 +10,14 @@
 <meta name="apple-mobile-web-app-title" content="Rekenspellen">
 <meta name="theme-color" content="#12204a">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <style>
 :root{--ink:#22284a;--goud:#f5b700;--groen:#2ecc71;--rood:#ff6b6b;--blauw:#4a90e2;--paars:#9b59b6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#2a4b9b,#12204a 70%) fixed;background-color:#12204a;color:#fff;
-  font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
+html,body{margin:0;min-height:100%;background:linear-gradient(180deg,#0d1640 0%,#1f3483 45%,#4a67c4 80%,#8fa6e8 100%) fixed;background-color:#12204a;color:#fff;
+  font-family:"Fredoka",ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:none}
 .sneeuw{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
@@ -221,10 +223,55 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:conf 1.8s linear forwards}
 @keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ===== winterlook ===== */
+.lucht{position:fixed;inset:0;pointer-events:none;z-index:0}
+.lucht i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:twinkel 3s ease-in-out infinite}
+@keyframes twinkel{50%{opacity:.2}}
+.maan{position:absolute;bottom:calc(22vh - 52px);right:30%;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#f7e7a1);box-shadow:0 0 40px 10px rgba(255,244,200,.35)}
+.landschap{position:fixed;left:0;right:0;bottom:0;width:100%;height:22vh;z-index:0;pointer-events:none}
+.titel h2{font-size:34px;font-weight:700;letter-spacing:.5px;background:linear-gradient(180deg,#fff 30%,#ffe9a8);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.titel h2::before{content:"❄ ";-webkit-text-fill-color:#bfe3ff}.titel h2::after{content:" ❄";-webkit-text-fill-color:#bfe3ff}
+/* sneeuwlaagje op de kaarten */
+.taak,.veld,.inst,.verzKnop{position:relative;overflow:visible}
+.taak::before,.veld::before,.inst::before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:18px;pointer-events:none;
+  background:radial-gradient(circle at 12px 14px,#fff 11px,transparent 12px) 0 0/24px 18px repeat-x;filter:drop-shadow(0 -2px 1px rgba(160,190,255,.5))}
+.veld{overflow:visible}
+.taak{border:0;box-shadow:0 8px 0 rgba(10,20,60,.35),0 0 0 4px #ffd54a,0 0 30px rgba(255,213,74,.35)}
+.veld{box-shadow:0 8px 0 rgba(10,20,60,.35)}
+/* knoppen: kleuriger en voller */
+.toetsen button{font-weight:700;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18);border-radius:16px}
+.toetsen button:nth-child(6n+1){background:#ff7a7a;box-shadow:0 4px 0 #d55454}
+.toetsen button:nth-child(6n+2){background:#ffb347;box-shadow:0 4px 0 #d58b22}
+.toetsen button:nth-child(6n+3){background:#f7cf3c;box-shadow:0 4px 0 #c9a21a;color:#4a3800;text-shadow:none}
+.toetsen button:nth-child(6n+4){background:#5ccf8a;box-shadow:0 4px 0 #34a466}
+.toetsen button:nth-child(6n+5){background:#5ab0f0;box-shadow:0 4px 0 #3283c2}
+.toetsen button:nth-child(6n){background:#a98be8;box-shadow:0 4px 0 #7f62c0}
+.toetsen button.ok{background:#1e9e5a!important;box-shadow:0 4px 0 #136b3c!important;color:#fff}
+.toetsen button.nee{background:#555!important;box-shadow:0 4px 0 #333!important;color:#fff}
+.toetsen button.opk{background:#fff3c4!important;color:#3b2a00;box-shadow:0 4px 0 #d9c27a!important;text-shadow:none}
+.groteKnop{background:linear-gradient(180deg,#43dd88,#1fb866);box-shadow:0 6px 0 #138a4a;border-radius:22px;font-weight:700;letter-spacing:.3px}
+.groteKnop.blauw{background:linear-gradient(180deg,#6fb2ff,#3d8be6);box-shadow:0 6px 0 #2a64ad}
+.verzKnop{background:linear-gradient(180deg,#ffe27a,#ffc93c);box-shadow:0 6px 0 #c99a1d;border-radius:22px}
+.rond{box-shadow:0 4px 0 rgba(10,20,60,.35)}
+.tot{background:rgba(255,255,255,.16);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sp{border-radius:18px}
+.sp .ico{font-size:32px}
+.opdr{font-weight:700}
+.scherm{padding-bottom:22vh}
+#spel.scherm,#tussen.scherm{padding-bottom:20px}
 </style>
 </head>
 <body>
+<div class="lucht" id="lucht"><span class="maan"></span></div>
 <div class="sneeuw" id="sneeuw"></div>
+<svg class="landschap" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 70 Q60 30 130 62 T260 55 T400 48 V140 H0Z" fill="#c9d8f5"/>
+  <g fill="#1f5a45"><path d="M40 70 l14 -38 l14 38z"/><path d="M28 78 l12 -30 l12 30z"/><path d="M300 58 l13 -36 l13 36z"/><path d="M322 64 l10 -26 l10 26z"/><path d="M188 66 l9 -24 l9 24z"/></g>
+  <g fill="#fff" opacity=".9"><path d="M47 44 l7 -12 l7 12 q-7 4 -14 0z"/><path d="M307 34 l6 -12 l6 12 q-6 4 -12 0z"/></g>
+  <path d="M0 95 Q90 60 200 90 T400 80 V140 H0Z" fill="#eef4ff"/>
+  <path d="M0 118 Q120 98 240 116 T400 110 V140 H0Z" fill="#fff"/>
+</svg>
 
 <!-- BEGINSCHERM -->
 <section class="scherm actief" id="home">
@@ -303,6 +350,9 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 const M = () => S.max;
 const nulKans = () => kans(S.nul);
 
+/* sterren aan de hemel */
+(() => { const l = $('#lucht'); for (let i = 0; i < 40; i++) { const s = document.createElement('i'); s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 45 + '%';
+  s.style.animationDelay = (-Math.random() * 3) + 's'; s.style.transform = `scale(${.5 + Math.random()})`; l.appendChild(s); } })();
 /* sneeuw */
 (() => { const s = $('#sneeuw'); for (let i = 0; i < 26; i++) { const f = document.createElement('i'); f.textContent = '❄'; f.style.left = Math.random() * 100 + '%';
   f.style.fontSize = (8 + Math.random() * 14) + 'px'; f.style.animationDuration = (7 + Math.random() * 9) + 's'; f.style.animationDelay = (-Math.random() * 15) + 's'; s.appendChild(f); } })();
@@ -645,14 +695,14 @@ function opgave() {
       if (klaar || nr !== opgaveNr) return; klaar = true; v.style.pointerEvents = 'none'; sluit();
       toon([660, 880, 1100]); const hadFout = vrFout; reeks = hadFout ? 0 : reeks + 1;
       if (!stil) { if ([3, 5, 8, 12, 16, 20].includes(reeks)) { zeg(reeks >= 12 ? 'reeks12' : 'reeks' + reeks); vuurwerk(reeks >= 5 ? 5 : 3); }
-        else if (hadFout) zeg(kies(HERSTEL)); else zeg(kies(LOF)); }
+        else if (hadFout) { if (kans(.6)) zeg(kies(HERSTEL)); } else if (kans(.25)) zeg(kies(LOF)); }
       huidig.o++; if (!huidig.los) { S.tocht.bezig = {i: huidig.pos, o: huidig.o, f: huidig.f}; bewaar(); }
       $('#voortgang').children[huidig.o - 1]?.classList.add('v');
       setTimeout(() => { if (nr !== opgaveNr) return; if (huidig.o >= n) spelKlaar(); else opgave(); }, 1300);
     },
     fout(zin) { if (klaar || nr !== opgaveNr) return; if (vr) vr.f++; vrFout = true; reeks = 0; toon([300, 220], .16); huidig.f++; if (!huidig.los) { S.tocht.bezig = {i: huidig.pos, o: huidig.o, f: huidig.f}; bewaar(); } zeg(zin || kies(NOGEENS)); },
-    klein() { toon([700, 900], .06); if (kans(.6)) zeg(vrFout ? kies(HERSTEL) : kies(KORT)); vrFout = false; },
-    punt() { sluit(); toon([660, 880], .08); zeg(vrFout ? kies(HERSTEL) : kies(KORT.concat(LOF))); vrFout = false; },
+    klein() { toon([700, 900], .06); if (kans(vrFout ? .5 : .2)) zeg(vrFout ? kies(HERSTEL) : kies(KORT)); vrFout = false; },
+    punt() { sluit(); toon([660, 880], .08); if (kans(vrFout ? .5 : .3)) zeg(vrFout ? kies(HERSTEL) : kies(KORT.concat(LOF))); vrFout = false; },
   };
   SPELLEN[key].nieuw(v, api);
 }

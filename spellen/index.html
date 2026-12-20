@@ -274,6 +274,10 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
   </div>
   <div class="inst"><h3>Hoe vaak een getal 0?</h3><p>Oefeningen met 0 (zoals 7 = 7 + 0) komen af en toe voor.</p><div class="seg" id="sNul"></div></div>
   <div class="inst"><h3>Oefeningen per spelletje</h3><div class="seg" id="sOpg"></div></div>
+  <div class="inst"><h3>💾 Back-up</h3><p>Bewaar de voortgang en kerstdieren als tekstcode (bv. in Notities), om ze terug te zetten op een nieuw icoon of een andere iPhone.</p>
+    <div class="seg"><button id="kopieerBack" class="aan">📋 Maak back-upcode</button><button id="zetBack">↩️ Zet back-up terug</button></div>
+    <textarea id="backTekst" rows="3" placeholder="Plak hier een back-upcode (begint met REKENSPEL1:)" style="width:100%;margin-top:8px;border-radius:12px;border:2px solid #dfe4f5;padding:8px;font-size:13px;-webkit-user-select:text;user-select:text"></textarea>
+    <p id="backInfo" style="font-weight:700;opacity:1"></p></div>
   <div class="inst"><h3>Opnieuw beginnen</h3><p>Begint opnieuw bij spelletje 1 (de kerstdieren blijven).</p><div class="seg"><button id="nieuweTocht">Opnieuw beginnen</button><button id="allesWeg" class="rood">Alles wissen</button></div></div>
 </section>
 
@@ -740,6 +744,19 @@ function toonInst() {
 }
 $('#naamKnop').onclick = () => { const n = prompt('Hoe heet je?', S.naam || ''); if (n !== null) { S.naam = n.trim().slice(0, 20); bewaar(); toonInst(); } };
 $('#nieuweTocht').onclick = () => { if (confirm('Opnieuw beginnen bij spelletje 1?')) { maakTocht(); ga('home'); } };
+$('#kopieerBack').onclick = async () => {
+  bewaar(); const code = 'REKENSPEL1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  $('#backTekst').value = code;
+  try { await navigator.clipboard.writeText(code); $('#backInfo').textContent = 'Gekopieerd ✓ Plak de code in Notities of een bericht aan jezelf.'; }
+  catch (e) { $('#backTekst').select(); $('#backInfo').textContent = 'Selecteer de tekst hierboven en kopieer ze zelf.'; }
+};
+$('#zetBack').onclick = e => {
+  const b = e.currentTarget, t = $('#backTekst').value.trim().replace(/\s+/g, '');
+  if (!t.startsWith('REKENSPEL1:')) { $('#backInfo').textContent = 'Plak eerst een back-upcode in het vak (begint met REKENSPEL1:).'; return; }
+  let nieuw; try { nieuw = JSON.parse(decodeURIComponent(escape(atob(t.slice(11))))); } catch (err) { $('#backInfo').textContent = 'Deze code kon niet gelezen worden. Kopieer ze volledig.'; return; }
+  if (!b.dataset.zeker) { b.dataset.zeker = 1; b.textContent = `Tik nog eens: ${nieuw.dieren || 0} kerstdieren terugzetten`; return; }
+  try { localStorage.setItem('rekenspellen', JSON.stringify(nieuw)); location.reload(); } catch (err) { $('#backInfo').textContent = 'Terugzetten lukte niet.'; }
+};
 $('#allesWeg').onclick = () => { if (confirm('Alles wissen, ook de kerstdieren?')) { localStorage.removeItem('rekenspellen'); location.reload(); } };
 
 /* ================= statistieken ================= */

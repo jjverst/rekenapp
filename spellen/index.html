@@ -385,8 +385,8 @@ const SPELLEN = {
     const m = M(); api.st.tba = api.st.tba || [];
     let keuze = TBA.map((x, i) => i).filter(i => !api.st.tba.includes(i)); if (!keuze.length) { api.st.tba = []; keuze = TBA.map((x, i) => i); }
     const nr = keuze[rnd(0, keuze.length - 1)], h = TBA[nr]; api.st.tba.push(nr);
-    const plus = h.op === '+', s = plus ? (() => { const c = rnd(3, m), a = rnd(1, c - 1); return {a, b: c - a, c}; })()
-                                       : (() => { const a = rnd(3, m), b = nulKans() ? a : rnd(1, a - 1); return {a, b, c: a - b}; })();
+    const plus = h.op === '+', m2 = M(), mog = h.sets.filter(([a, b]) => Math.max(a, plus ? a + b : a) <= m2);
+    const [sa, sb] = (mog.length ? mog : h.sets.slice(0, 1))[rnd(0, Math.max(0, mog.length - 1))], s = {a: sa, b: sb, c: plus ? sa + sb : sa - sb};
     const tekst = h.t.replace('{a}', s.a).replace('{b}', s.b); api.vraag(`verhaal ${s.a} ${plus ? '+' : '−'} ${s.b}`);
     // Tekening: bolletjes in groepjes van 4. Eraf = doorstreept, erbij = ingekleurd.
     const tek = (wit, ander) => { const n = wit + ander, gr = []; for (let i = 0; i < n; i += 4) gr.push([...Array(Math.min(4, n - i))].map((_, j) => i + j));
@@ -406,7 +406,7 @@ const SPELLEN = {
         if (o.ok) { b.classList.add('ok'); toon([700, 900], .07); setTimeout(stapB, 700); }
         else { b.classList.remove('schud'); void b.offsetWidth; b.classList.add('schud', 'nee'); api.fout('tbaTfout'); }
       });
-      zeg('tbaT');
+      if (!stap.dataset.gelezen) { stap.dataset.gelezen = 1; zeg(`tba_${nr}_${s.a}_${s.b}`, 'tbaT'); } else zeg('tbaT');
     };
     const stapB = () => {
       const juisteT = stap.querySelector('.tek.ok').innerHTML;

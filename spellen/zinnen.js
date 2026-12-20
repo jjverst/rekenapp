@@ -11,6 +11,11 @@ const ZIN = {
   dier: 'Wauw! Je hebt een nieuw kerstdier voor je verzameling!',
   tikcadeau: 'Tik op het cadeau.',
   // spelletjes
+  huis: 'Splits het getal op het dak. Welk getal ontbreekt?',
+  sommen: 'Reken de som uit.',
+  raster: 'Zoek vakjes naast elkaar of onder elkaar die samen dit getal maken. Zo komt de foto tevoorschijn.',
+  familie: 'Maak twee plussommen en twee minsommen met deze drie getallen.',
+  andersom: 'Die heb je al. Probeer het eens andersom.',
   kikker: 'Waar komt de kikker terecht?',
   kikkerplus: 'De kikker springt vooruit.',
   kikkermin: 'De kikker springt terug.',

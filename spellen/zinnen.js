@@ -47,3 +47,11 @@ Object.assign(ZIN, {
   record: 'Wauw, een nieuw record!',
   raceklaar: 'De tijd is om. Goed gewerkt!',
 });
+/* Vaste getallen per verhaaltje (zelfde elke keer, dankzij een vaste 'seed'), zodat elk verhaal met zijn getallen
+   als mp3 voorgelezen kan worden: per uitkomst/startgetal 3..10 één combinatie. Sleutel: tba_<verhaal>_<a>_<b>. */
+TBA.forEach((h, i) => {
+  let z = 1234 + i * 77; const r = (lo, hi) => { z = (z * 16807) % 2147483647; return lo + z % (hi - lo + 1); };
+  h.sets = [];
+  for (let n = 3; n <= 10; n++) { if (h.op === '+') { const a = r(1, n - 1); h.sets.push([a, n - a]); } else h.sets.push([n, r(1, n - 1)]); }
+  h.sets.forEach(([a, b]) => ZIN[`tba_${i}_${a}_${b}`] = h.t.replace('{a}', a).replace('{b}', b));
+});

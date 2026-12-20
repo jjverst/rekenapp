@@ -44,7 +44,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .rnd.af{background:#dff7e8}
 .rnd small{font-weight:800;font-size:13px}
 .rnd span{font-size:17px;white-space:nowrap}
-.bolletjes{display:flex;gap:3px}.bolletjes i{width:11px;height:11px;border-radius:50%;background:#c9d0ea}.bolletjes i.v{background:var(--groen)}
+.bolletjes{display:flex;gap:2px}.bolletjes i{width:8px;height:8px;border-radius:50%;background:#c9d0ea}.bolletjes i.v{background:var(--groen)}
 .rnd{min-width:70px}
 .pijl{opacity:.4;font-weight:900}
 .doelDier{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:800}
@@ -92,6 +92,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .vloer:first-of-type{border-top:3px solid var(--ink)}
 .vloer span{height:52px;display:grid;place-items:center;font-size:30px;font-weight:900}
 .vloer span:first-child{border-right:3px solid var(--ink)}
+.huis3 .vloer{grid-template-columns:1fr 1fr 1fr;width:100%}.huis3 .vloer span:nth-child(2){border-right:3px solid var(--ink)}.huis3{width:250px}
 .vloer span.q{color:#bbb}.vloer.actief span.q{background:#fff7d6;color:var(--goud)}
 .vloer span.ok{color:#1e9e5a}
 .grootSom{font-size:56px;margin:30px 0}
@@ -112,6 +113,28 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .vakje{width:58px;height:54px;border-radius:12px;background:#eef1fb;border:3px solid #c9d0ea;font-size:30px;font-weight:900;color:var(--ink)}
 .vakje.actief{border-color:var(--goud);background:#fff7d6}
 .famRij.ok .vakje{border-color:var(--groen);background:#fff}
+/* verhaaltje T-B-A */
+.verhaalKaart{display:flex;gap:10px;align-items:flex-start;background:#fff7d6;border-radius:16px;padding:10px 12px;width:100%}
+.verhaalKaart .vIco{font-size:44px;line-height:1}
+.verhaalKaart p{margin:0;font-size:17px;line-height:1.4;font-weight:600}
+.stap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;flex:1}
+.stapKop{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;flex-wrap:wrap;justify-content:center}
+.letter{width:38px;height:38px;border:3px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:22px;flex:none}
+.tekeningen{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tek{display:flex;flex-wrap:wrap;gap:12px;max-width:160px;padding:10px;border:3px solid var(--ink);border-radius:8px;background:#fff;position:relative;justify-content:center}
+.tek.ok{border-color:var(--groen);background:#dff7e8}
+.tek.ok::after{content:"✗";position:absolute;right:-12px;bottom:-14px;font-size:30px;color:var(--groen);font-weight:900}
+.tek.nee{opacity:.45}
+.tek.klein{transform:scale(.8);margin:-6px 0}.tek.klein::after{display:none}
+.tg{display:grid;grid-template-columns:repeat(2,22px);gap:4px}
+.tg i{width:22px;height:22px;border-radius:50%;border:2.5px solid #222;position:relative}
+.tg i.weg::after{content:"";position:absolute;left:-5px;right:-5px;top:50%;height:2.5px;background:#222;transform:rotate(-55deg)}
+.tg i.erbij{background:#222}
+.bew{display:flex;align-items:center;gap:6px;font-size:30px;padding:6px;border-radius:14px}
+.bew.ok{background:#dff7e8}
+.bew .vakje.op{width:46px}
+.toetsen button.opk{background:#ffe9a8}
+.bewKlaar{font-size:26px;font-weight:900;color:#1e9e5a}
 /* kikker */
 .lijn{position:relative;width:100%;display:flex;justify-content:space-between;padding-top:46px;margin-top:10px}
 .lijn::before{content:"";position:absolute;left:4px;right:4px;bottom:20px;height:6px;background:#7fb3e6;border-radius:3px}
@@ -372,6 +395,84 @@ function el(html) { const d = document.createElement('div'); d.innerHTML = html.
 /* Elk spel: nieuw(veld, api) toont één opgave. api.goed() bij juist, api.fout() bij fout (opnieuw proberen). */
 const FOTOS = ['hond-en-kat','kat-haard','puppy-cadeau','puppy-boom','kat-cadeau','puppy','pinguin','kerstman','vrolijke-kerstboom','kerstvos','hond-sjaal','kerstvriendjes'].map(f => '../img/' + f + '.jpg');
 const SPELLEN = {
+  huis3: {naam: 'Splitshuis met 3', ico: '🏘️', kleur: '#c0392b', aantal: 3, nieuw(v, api) {
+    const m = M(), n = rnd(Math.min(4, m), m), nul = S.nul > 0;
+    // alle manieren om n in 3 delen te splitsen (zonder 0, of met 0 als dat aan staat)
+    let alle = []; for (let a = 0; a <= n; a++) for (let b = 0; a + b <= n; b++) { const c = n - a - b; if (!a || !b || !c) { if (!nul) continue; } alle.push([a, b, c]); }
+    let gewoon = schud(alle.filter(x => x.every(y => y > 0))), metNul = schud(alle.filter(x => x.some(y => y === 0)));
+    let rijen = gewoon.slice(0, 3); if (metNul.length && nulKans()) rijen[rijen.length - 1] = metNul[0]; if (rijen.length < 3) rijen = rijen.concat(metNul.slice(0, 3 - rijen.length));
+    const vloeren = rijen.map(r => ({r, gat: rnd(0, 2)}));
+    v.innerHTML = `<p class="opdr">Splits ${n} in 3 delen. Welk getal ontbreekt?</p>
+      <div class="huis huis3"><div class="dak"><span>${n}</span></div>${vloeren.map(f => `<div class="vloer">${f.r.map((x, j) => `<span class="${j === f.gat ? 'q' : ''}">${j === f.gat ? '?' : x}</span>`).join('')}</div>`).join('')}</div>`;
+    let i = 0; const zetActief = () => v.querySelectorAll('.vloer').forEach((x, j) => x.classList.toggle('actief', j === i)); zetActief();
+    toetsen(v, x => {
+      const f = vloeren[i], juist = f.r[f.gat];
+      if (x !== juist) { api.fout(); return false; }
+      const cel = v.querySelectorAll('.vloer')[i].querySelector('.q'); cel.textContent = juist; cel.classList.remove('q'); cel.classList.add('ok');
+      i++; zetActief();
+      if (i >= vloeren.length) { api.goed(); return true; }
+      toon([700, 900], .06); setTimeout(() => v.querySelectorAll('.toetsen button.ok').forEach(b => b.classList.remove('ok')), 300); return true;
+    });
+    zeg('huis3');
+  }},
+
+  tba: {naam: 'Verhaal T-B-A', ico: '📝', kleur: '#d35400', aantal: 2, nieuw(v, api) {
+    const m = M(); api.st.tba = api.st.tba || [];
+    let keuze = TBA.map((x, i) => i).filter(i => !api.st.tba.includes(i)); if (!keuze.length) { api.st.tba = []; keuze = TBA.map((x, i) => i); }
+    const nr = keuze[rnd(0, keuze.length - 1)], h = TBA[nr]; api.st.tba.push(nr);
+    const plus = h.op === '+', s = plus ? (() => { const c = rnd(3, m), a = rnd(1, c - 1); return {a, b: c - a, c}; })()
+                                       : (() => { const a = rnd(3, m), b = nulKans() ? a : rnd(1, a - 1); return {a, b, c: a - b}; })();
+    const tekst = h.t.replace('{a}', s.a).replace('{b}', s.b);
+    // Tekening: bolletjes in groepjes van 4. Eraf = doorstreept, erbij = ingekleurd.
+    const tek = (wit, ander) => { const n = wit + ander, gr = []; for (let i = 0; i < n; i += 4) gr.push([...Array(Math.min(4, n - i))].map((_, j) => i + j));
+      return gr.map(g => `<span class="tg">${g.map(i => `<i class="${i >= wit ? (plus ? 'erbij' : 'weg') : ''}"></i>`).join('')}</span>`).join(''); };
+    const opties = [{w: plus ? s.a : s.a - s.b, x: s.b, ok: true}];
+    if (plus) { const f = s.b > 1 ? s.b - 1 : s.b + 1; opties.push({w: s.a, x: f}); if (s.a !== s.b && s.b + s.a <= 12) opties.push({w: s.b, x: s.a, ok: true, dubbel: true}); }
+    else { const f = s.c !== s.b && s.c > 0 ? s.c : (s.b > 1 ? s.b - 1 : s.b + 1); opties.push({w: s.a - f, x: f}); }
+    const zichtbaar = schud(opties.filter(o => !o.dubbel).concat(plus ? [{w: s.a + 1 <= m ? s.a + 1 : s.a - 1, x: s.b}] : []));
+    v.innerHTML = `<div class="verhaalKaart"><span class="vIco">${h.ico}</span><p>${tekst.replace(/(\d+)/g, '<b>$1</b>')}</p></div>
+      <div class="stap" id="stap"></div>`;
+    const stap = v.querySelector('#stap');
+    const stapT = () => {
+      stap.innerHTML = `<div class="stapKop"><span class="letter">T</span>Tik op de juiste tekening.</div>
+        <div class="tekeningen">${zichtbaar.map((o, i) => `<button class="tek" data-i="${i}">${tek(o.w, o.x)}</button>`).join('')}</div>`;
+      stap.querySelectorAll('.tek').forEach(b => b.onclick = () => {
+        const o = zichtbaar[+b.dataset.i];
+        if (o.ok) { b.classList.add('ok'); toon([700, 900], .07); setTimeout(stapB, 700); }
+        else { b.classList.remove('schud'); void b.offsetWidth; b.classList.add('schud', 'nee'); api.fout('tbaTfout'); }
+      });
+      zeg('tbaT');
+    };
+    const stapB = () => {
+      const juisteT = stap.querySelector('.tek.ok').innerHTML;
+      stap.innerHTML = `<div class="tek klein ok">${juisteT}</div><div class="stapKop"><span class="letter">B</span>Schrijf de bewerking.</div>
+        <div class="bew"><button class="vakje" data-k="0"></button><button class="vakje op" data-k="1"></button><button class="vakje" data-k="2"></button><b>=</b><button class="vakje" data-k="3"></button></div>
+        <div class="toetsen" id="pad"></div>`;
+      const vak = [...stap.querySelectorAll('.bew .vakje')]; let act = 0;
+      const zet = i => { act = i; vak.forEach((x, j) => x.classList.toggle('actief', j === i)); };
+      vak.forEach((x, j) => x.onclick = () => zet(j)); zet(0);
+      const pad = stap.querySelector('#pad'), tot = Math.max(m, plus ? s.c : s.a);
+      [...[...Array(tot + 1)].map((_, i) => String(i)), '+', '−'].forEach(t => { const b = el(`<button class="${t === '+' || t === '−' ? 'opk' : ''}">${t}</button>`);
+        b.onclick = () => { const isOp = t === '+' || t === '−'; if ((act === 1) !== isOp) { zet(isOp ? 1 : vak.findIndex((x, j) => j !== 1 && !x.textContent) ?? 0); if ((act === 1) !== isOp) return; }
+          vak[act].textContent = t; toon([650], .04);
+          const leeg = vak.findIndex(x => !x.textContent); if (leeg >= 0) { zet(leeg); return; }
+          const [x, o, y, z] = vak.map(q => q.textContent), X = +x, Y = +y, Z = +z;
+          const ok = plus ? (o === '+' && X + Y === Z && Z === s.c && [X, Y].sort().join() === [s.a, s.b].sort().join()) : (o === '−' && X === s.a && Y === s.b && Z === s.c);
+          if (ok) { stap.querySelector('.bew').classList.add('ok'); toon([700, 900], .07); setTimeout(() => stapA(`${x} ${o} ${y} = ${z}`), 700); }
+          else { const bw = stap.querySelector('.bew'); bw.classList.remove('schud'); void bw.offsetWidth; bw.classList.add('schud'); api.fout(); setTimeout(() => { vak.forEach(q => q.textContent = ''); zet(0); }, 600); } };
+        pad.appendChild(b); });
+      zeg('tbaB');
+    };
+    const stapA = bew => {
+      const [voor, na] = h.ant.split('_');
+      stap.innerHTML = `<div class="stapKop"><span class="letter">B</span><span class="bewKlaar">${bew}</span></div>
+        <div class="stapKop"><span class="letter">A</span>${voor}<span class="gat" id="antw">?</span>${na}</div>`;
+      toetsen(stap, x => { if (x !== s.c) { api.fout(); return false; } const g = stap.querySelector('#antw'); g.textContent = x; g.classList.add('ok'); api.goed(); return true; }, 0, Math.max(m, s.c));
+      zeg('tbaA');
+    };
+    stapT();
+  }},
+
   huis: {naam: 'Splitshuisjes', ico: '🏠', kleur: '#e74c3c', aantal: 3, nieuw(v, api) {
     const m = M(), n = rnd(Math.min(4, m), m);
     let paren = []; for (let a = 1; a < n; a++) paren.push([a, n - a]);
@@ -676,7 +777,7 @@ const VOLGORDE = Object.keys(SPELLEN);
 
 /* ================= rondes (de tocht naar een kerstdier) ================= */
 // Een ronde = Julien's vaste reeks oefeningen.
-const RONDE = ['huis', 'sommen', 'raster', 'sommen', 'familie'];
+const RONDE = ['huis', 'sommen', 'raster', 'sommen', 'familie', 'tba', 'huis3'];
 function maakTocht() {
   S.tocht = {rondes: [...Array(S.rondes)].map(() => [...RONDE]), r: 0, s: 0, o: 0, f: 0, sterren: []}; bewaar();
 }

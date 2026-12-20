@@ -61,3 +61,24 @@ const VERHALEN = [
   {t: 'Er schaatsen 2 kinderen op het ijs. Er komen er nog 5 bij. Hoeveel kinderen schaatsen er nu?', a: 2, b: 5, op: '+', ico: '⛸️'},
 ];
 VERHALEN.forEach((v, i) => ZIN['verhaal' + i] = v.t);
+/* Verhaaltjessommen met T (tekening), B (bewerking), A (antwoord). {a} en {b} worden ingevuld volgens 'tot hoeveel'. */
+const TBA = [
+  {op: '-', ico: '🥤', t: 'Er staan {a} drankjes klaar. Krok zwaait er tegen met zijn staart en er vallen {b} glazen op de grond. Hoeveel glazen staan er nog recht?', ant: 'Er staan nog _ glazen recht.'},
+  {op: '-', ico: '🍎', t: 'In de boom hangen {a} appels. De wind blaast er {b} af. Hoeveel appels hangen er nog in de boom?', ant: 'Er hangen nog _ appels in de boom.'},
+  {op: '+', ico: '🔵', t: 'Zoem heeft {a} knikkers. Hij wint er nog {b} bij. Hoeveel knikkers heeft Zoem nu?', ant: 'Zoem heeft nu _ knikkers.'},
+  {op: '-', ico: '🦆', t: 'Er zwemmen {a} eendjes in de vijver. {b} eendjes waggelen eruit. Hoeveel eendjes zwemmen er nog in de vijver?', ant: 'Er zwemmen nog _ eendjes in de vijver.'},
+  {op: '+', ico: '🍪', t: 'Op het bord liggen {a} koekjes. Mama legt er nog {b} bij. Hoeveel koekjes liggen er nu op het bord?', ant: 'Er liggen nu _ koekjes op het bord.'},
+  {op: '-', ico: '🎈', t: 'Bruine Beer heeft {a} ballonnen. Er vliegen er {b} weg. Hoeveel ballonnen heeft Bruine Beer nog?', ant: 'Bruine Beer heeft nog _ ballonnen.'},
+  {op: '+', ico: '🚌', t: 'In de bus zitten {a} kinderen. Aan de halte stappen er nog {b} kinderen in. Hoeveel kinderen zitten er nu in de bus?', ant: 'Er zitten nu _ kinderen in de bus.'},
+  {op: '-', ico: '🎂', t: 'Er branden {a} kaarsjes op de taart. Lotte blaast er {b} uit. Hoeveel kaarsjes branden er nog?', ant: 'Er branden nog _ kaarsjes.'},
+  {op: '+', ico: '🐴', t: 'In de stal staan {a} paarden. De boer brengt er nog {b} paarden bij. Hoeveel paarden staan er nu in de stal?', ant: 'Er staan nu _ paarden in de stal.'},
+  {op: '-', ico: '✏️', t: 'In de doos zitten {a} kleurpotloden. Sam neemt er {b} uit. Hoeveel potloden zitten er nog in de doos?', ant: 'Er zitten nog _ potloden in de doos.'},
+  {op: '+', ico: '🐦', t: 'Op de tak zitten {a} vogeltjes. Er komen er nog {b} bij. Hoeveel vogeltjes zitten er nu op de tak?', ant: 'Er zitten nu _ vogeltjes op de tak.'},
+];
+Object.assign(ZIN, {
+  tbaT: 'Lees het verhaaltje. Tik op de juiste tekening.',
+  tbaTfout: 'Kijk nog eens goed. Tel de bolletjes.',
+  tbaB: 'Schrijf nu de bewerking.',
+  tbaA: 'Vul het antwoord in.',
+});
+ZIN.huis3 = 'Splits het getal op het dak in drie stukjes. Welk getal ontbreekt?';

@@ -176,6 +176,8 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .tabel{width:100%;border-collapse:collapse;font-size:14px}.tabel td{padding:6px 4px;border-bottom:1px solid #eee}.tabel td:not(:first-child){text-align:right;white-space:nowrap}
 .pil{display:inline-block;min-width:44px;text-align:center;border-radius:10px;padding:2px 6px;font-weight:800;color:#fff}
 .groen{background:#2ecc71}.oranje{background:#f39c12}.roodp{background:#e74c3c}.grijs{background:#c9d0ea;color:#556}
+.klaarBanner{border:4px solid var(--groen);background:#effcf4}
+.grafiek .bar.au{background:#9b59b6}
 .splits{display:flex;flex-direction:column;gap:5px}.splits div{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.splits b{width:28px}
 .splits span{font-size:12px;font-weight:800;padding:3px 5px;border-radius:7px;color:#fff}
 .lijst{margin:0;padding-left:18px;font-size:15px}.lijst li{margin:3px 0}
@@ -281,7 +283,7 @@ const kans = p => Math.random() < p;
 const schud = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 
-const S = {max: 10, stem: true, geluid: true, nul: 0.1, opg: 6, rondes: 3, dieren: 0, log: [], feit: {}, records: {}, tocht: null, naam: ''};
+const S = {max: 10, stem: true, geluid: true, nul: 0.1, opg: 6, rondes: 3, dieren: 0, log: [], feit: {}, ant: [], tbaFout: {n: 0, T: 0, B: 0, A: 0, perfect: 0}, records: {}, tocht: null, naam: ''};
 try { Object.assign(S, JSON.parse(localStorage.getItem('rekenspellen') || '{}')); } catch (e) {}
 const vandaag = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const bewaar = () => { try { localStorage.setItem('rekenspellen', JSON.stringify(S)); } catch (e) {} };
@@ -439,13 +441,14 @@ const SPELLEN = {
     v.innerHTML = `<div class="verhaalKaart"><span class="vIco">${h.ico}</span><p>${tekst.replace(/(\d+)/g, '<b>$1</b>')}</p></div>
       <div class="stap" id="stap"></div>`;
     const stap = v.querySelector('#stap');
+    let fouten = 0; const tbaFout = st => { fouten++; S.tbaFout[st]++; bewaar(); };
     const stapT = () => {
       stap.innerHTML = `<div class="stapKop"><span class="letter">T</span>Tik op de juiste tekening.</div>
         <div class="tekeningen">${zichtbaar.map((o, i) => `<button class="tek" data-i="${i}">${tek(o.w, o.x)}</button>`).join('')}</div>`;
       stap.querySelectorAll('.tek').forEach(b => b.onclick = () => {
         const o = zichtbaar[+b.dataset.i];
         if (o.ok) { b.classList.add('ok'); api.klein(); setTimeout(stapB, 1100); }
-        else { b.classList.remove('schud'); void b.offsetWidth; b.classList.add('schud', 'nee'); api.fout('tbaTfout'); }
+        else { b.classList.remove('schud'); void b.offsetWidth; b.classList.add('schud', 'nee'); api.fout('tbaTfout'); tbaFout('T'); }
       });
       if (!stap.dataset.gelezen) { stap.dataset.gelezen = 1; zeg(`tba_${nr}_${s.a}_${s.b}`, 'tbaT'); } else zeg('tbaT');
     };
@@ -465,7 +468,7 @@ const SPELLEN = {
           const [x, o, y, z] = vak.map(q => q.textContent), X = +x, Y = +y, Z = +z;
           const ok = plus ? (o === '+' && X + Y === Z && Z === s.c && [X, Y].sort().join() === [s.a, s.b].sort().join()) : (o === '−' && X === s.a && Y === s.b && Z === s.c);
           if (ok) { stap.querySelector('.bew').classList.add('ok'); api.klein(); setTimeout(() => stapA(`${x} ${o} ${y} = ${z}`), 1100); }
-          else { const bw = stap.querySelector('.bew'); bw.classList.remove('schud'); void bw.offsetWidth; bw.classList.add('schud'); api.fout(); setTimeout(() => { vak.forEach(q => q.textContent = ''); zet(0); }, 600); } };
+          else { const bw = stap.querySelector('.bew'); bw.classList.remove('schud'); void bw.offsetWidth; bw.classList.add('schud'); api.fout(); tbaFout('B'); setTimeout(() => { vak.forEach(q => q.textContent = ''); zet(0); }, 600); } };
         pad.appendChild(b); });
       zeg('tbaB');
     };
@@ -473,7 +476,7 @@ const SPELLEN = {
       const [voor, na] = h.ant.split('_');
       stap.innerHTML = `<div class="stapKop"><span class="letter">B</span><span class="bewKlaar">${bew}</span></div>
         <div class="stapKop"><span class="letter">A</span>${voor}<span class="gat" id="antw">?</span>${na}</div>`;
-      toetsen(stap, x => { if (x !== s.c) { api.fout(); return false; } const g = stap.querySelector('#antw'); g.textContent = x; g.classList.add('ok'); api.goed(); return true; }, 0, Math.max(m, s.c));
+      toetsen(stap, x => { if (x !== s.c) { api.fout(); tbaFout('A'); return false; } const g = stap.querySelector('#antw'); g.textContent = x; g.classList.add('ok'); S.tbaFout.n++; if (!fouten) S.tbaFout.perfect++; bewaar(); api.goed(); return true; }, 0, Math.max(m, s.c));
       zeg('tbaA');
     };
     stapT();
@@ -617,7 +620,8 @@ function opgave() {
   let klaar = false;
   let vr = null, vrFout = false; // huidige vraag voor de statistieken; was er al een fout bij deze opgave?
   const sluit = () => { if (!vr) return; const f = S.feit[vr.l] = S.feit[vr.l] || {n: 0, fe: 0, f: 0, t: 0, d: ''};
-    f.n++; if (vr.f) f.fe++; f.f += vr.f; f.t += Math.min(60000, Date.now() - vr.s); f.d = vandaag(); vr = null; bewaar(); };
+    const ms = Math.min(60000, Date.now() - vr.s); f.n++; if (vr.f) f.fe++; f.f += vr.f; f.t += ms; f.d = vandaag();
+    S.ant.push({d: vandaag(), l: vr.l, k: huidig.key, j: !vr.f, t: ms, m: S.max}); if (S.ant.length > 6000) S.ant = S.ant.slice(-6000); vr = null; bewaar(); };
   const api = {
     st: huidig.st,
     vraag(label) { sluit(); vr = {l: label, s: Date.now(), f: 0}; },
@@ -736,31 +740,90 @@ $('#allesWeg').onclick = () => { if (confirm('Alles wissen, ook de kerstdieren?'
 
 /* ================= statistieken ================= */
 function kleurVan(f) { if (!f || !f.n) return 'grijs'; const r = f.fe / f.n, t = f.t / f.n / 1000; return r >= .5 ? 'roodp' : r > .2 || t > 8 ? 'oranje' : 'groen'; }
+const dagStr = d => { const x = new Date(); x.setDate(x.getDate() - d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const pct = (a, b) => b ? Math.round(100 * a / b) : null;
+const pil = (p, goed = 80, ok = 60) => `<span class="pil ${p === null ? 'grijs' : p >= goed ? 'groen' : p >= ok ? 'oranje' : 'roodp'}">${p === null ? '–' : p + '%'}</span>`;
+const SOM = /^(\d+) ([+−]) (\d+)$/, SPL = /^(\d+) = (\d+) \+ (\d+)$/;
+// Samenvatting van een lijst antwoorden: aantal, % meteen juist, % automatisch (meteen juist en binnen 3 seconden), gemiddelde tijd.
+function samen(lijst) { const n = lijst.length, j = lijst.filter(a => a.j).length, au = lijst.filter(a => a.j && a.t <= 3000).length;
+  return {n, j: pct(j, n), au: pct(au, n), t: n ? Math.round(lijst.reduce((s, a) => s + a.t, 0) / n / 100) / 10 : null}; }
 function toonStats() {
-  const log = S.log || [], feit = S.feit || {}, dag = d => { const x = new Date(); x.setDate(x.getDate() - d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
-  const dagen = [...Array(14)].map((_, i) => dag(13 - i));
-  const perDag = dagen.map(d => { const l = log.filter(x => x.d === d); return {d, min: l.reduce((t, x) => t + x.t, 0) / 60, f: l.reduce((t, x) => t + x.f, 0), o: l.reduce((t, x) => t + x.o, 0)}; });
-  const vd = perDag[13], week = perDag.slice(7);
+  const log = S.log || [], feit = S.feit || {}, ant = S.ant || [];
+  const dagen = [...Array(14)].map((_, i) => dagStr(13 - i)), dezeWeek = dagen.slice(7), vorigeWeek = dagen.slice(0, 7);
+  const perDag = dagen.map(d => { const l = log.filter(x => x.d === d), a = ant.filter(x => x.d === d);
+    return {d, min: l.reduce((t, x) => t + x.t, 0) / 60, f: l.reduce((t, x) => t + x.f, 0), o: l.reduce((t, x) => t + x.o, 0), ...samen(a.filter(x => SOM.test(x.l) || SPL.test(x.l)))}; });
+  const vd = perDag[13];
+  let reeksDagen = 0; for (let i = 0; i < 365; i++) { if (log.some(x => x.d === dagStr(i))) reeksDagen++; else if (i > 0) break; }
+  const totMin = Math.round(log.reduce((t, x) => t + x.t, 0) / 60);
+  let h = '';
+  // 1. Weekrapport
+  const wk = w => { const l = log.filter(x => w.includes(x.d)), a = ant.filter(x => w.includes(x.d)); return {min: Math.round(l.reduce((t, x) => t + x.t, 0) / 60), dagen: new Set(l.map(x => x.d)).size, ...samen(a)}; };
+  const nu = wk(dezeWeek), vor = wk(vorigeWeek), pijl = (a, b) => a === null || b === null ? '' : a > b ? ' <span style="color:#1e9e5a">▲</span>' : a < b ? ' <span style="color:#e74c3c">▼</span>' : ' =';
+  const feitWk = w => { const m = {}; ant.filter(x => w.includes(x.d) && (SOM.test(x.l) || SPL.test(x.l))).forEach(x => { const f = m[x.l] = m[x.l] || {n: 0, j: 0}; f.n++; if (x.j) f.j++; }); return m; };
+  const fn = feitWk(dezeWeek), fv = feitWk(vorigeWeek);
+  const beter = Object.keys(fn).filter(l => fv[l] && fn[l].n >= 2 && fn[l].j / fn[l].n > fv[l].j / fv[l].n + .2).slice(0, 4);
+  const oefen = Object.entries(fn).filter(([, f]) => f.j < f.n).sort((a, b) => (a[1].j / a[1].n) - (b[1].j / b[1].n)).slice(0, 4).map(x => x[0]);
+  h += `<div class="inst"><h3>📋 Weekrapport</h3>
+    <table class="tabel"><tr><td></td><td>deze week</td><td>vorige week</td></tr>
+      <tr><td>Geoefend</td><td>${nu.min} min, ${nu.dagen} ${nu.dagen === 1 ? 'dag' : 'dagen'}${pijl(nu.min, vor.min)}</td><td>${vor.min} min, ${vor.dagen} d.</td></tr>
+      <tr><td>Meteen juist</td><td>${pil(nu.j)}${pijl(nu.j, vor.j)}</td><td>${pil(vor.j)}</td></tr>
+      <tr><td>Automatisch (≤ 3 s)</td><td>${pil(nu.au, 60, 35)}${pijl(nu.au, vor.au)}</td><td>${pil(vor.au, 60, 35)}</td></tr></table>
+    ${beter.length ? `<p>✅ <b>Beter dan vorige week:</b> ${beter.join(', ')}</p>` : ''}
+    <p>🎯 <b>Nog oefenen:</b> ${oefen.length ? oefen.join(', ') : 'niets in het bijzonder, goed bezig!'}</p></div>`;
+  // 2. Vandaag en algemeen
+  h += `<div class="inst"><h3>Vandaag</h3><div class="kpi"><div><b>${Math.round(vd.min)}</b><small>minuten</small></div><div><b>${vd.o}</b><small>oefeningen</small></div><div><b>${vd.f}</b><small>fouten</small></div></div>
+    <div class="kpi" style="margin-top:8px"><div><b>${reeksDagen}</b><small>dagen na elkaar</small></div><div><b>${totMin}</b><small>minuten in totaal</small></div><div><b>${S.dieren}</b><small>kerstdieren</small></div></div></div>`;
+  // 3. Klaar voor een hoger getal?
+  const m = S.max, nodig = []; for (let n = 3; n <= m; n++) for (let a = 1; a <= n / 2; a++) nodig.push(feit[`${n} = ${a} + ${n - a}`]);
+  const groen = nodig.filter(f => kleurVan(f) === 'groen').length, ongezien = nodig.filter(f => !f || !f.n).length;
+  const somTot = samen(ant.filter(x => dagen.includes(x.d) && SOM.test(x.l)));
+  const klaar = groen === nodig.length && somTot.n >= 20 && somTot.j >= 85;
+  h += `<div class="inst ${klaar ? 'klaarBanner' : ''}"><h3>${klaar ? '🚀 Klaar voor een hoger getal!' : `🎯 Rekenen tot ${m}`}</h3>
+    <p>${klaar ? (m < 10 ? `Alle splitsingen tot ${m} zijn groen en ${somTot.j}% van de sommen was meteen juist. Je kan bovenaan naar <b>${m + 1}</b>.` : 'Alles tot 10 zit goed. Knap!')
+      : `${groen} van de ${nodig.length} splitsingen tot ${m} zijn groen${ongezien ? `, ${ongezien} nog niet geoefend` : ''}. Sommen (14 dagen): ${somTot.n ? somTot.j + '% meteen juist' : 'nog geen'}. Als alles groen is en minstens 85% van de sommen meteen juist, krijg je hier een seintje.`}</p></div>`;
+  // 4. Automatisering
+  const auBar = perDag.map(x => `<div class="dg"><div style="display:flex;width:100%;align-items:flex-end;height:100%"><div class="bar au" style="height:${x.au || 0}%" title="${x.au ?? '–'}%"></div></div><span>${+x.d.slice(8)}</span></div>`).join('');
+  const auAlles = samen(ant.filter(x => dagen.includes(x.d) && (SOM.test(x.l) || SPL.test(x.l))));
+  h += `<div class="inst"><h3>⚡ Automatisering</h3><p>Deel van de sommen en splitsingen dat <b>meteen juist én binnen 3 seconden</b> was. Dat bedoelt de school met "geautomatiseerd".</p>
+    <div class="kpi"><div><b>${auAlles.au ?? '–'}${auAlles.au === null ? '' : '%'}</b><small>automatisch</small></div><div><b>${auAlles.j ?? '–'}${auAlles.j === null ? '' : '%'}</b><small>meteen juist</small></div><div><b>${auAlles.t ?? '–'}${auAlles.t === null ? '' : ' s'}</b><small>gem. tijd</small></div></div>
+    <div class="grafiek" style="height:90px">${auBar}</div></div>`;
+  // 5. Grafiek 14 dagen
   const maxMin = Math.max(5, ...perDag.map(x => x.min)), maxF = Math.max(5, ...perDag.map(x => x.f));
-  let h = `<div class="inst"><h3>Vandaag</h3><div class="kpi"><div><b>${Math.round(vd.min)}</b><small>minuten</small></div><div><b>${vd.o}</b><small>oefeningen</small></div><div><b>${vd.f}</b><small>fouten</small></div></div>
-    <p style="margin-top:8px">Deze week: ${Math.round(week.reduce((t, x) => t + x.min, 0))} minuten op ${week.filter(x => x.o).length} van de 7 dagen.</p></div>`;
   h += `<div class="inst"><h3>Laatste 14 dagen</h3><div class="grafiek">${perDag.map(x => `<div class="dg"><div style="display:flex;gap:1px;width:100%;align-items:flex-end;height:100%">
-      <div class="bar" style="height:${x.min / maxMin * 100}%" title="${Math.round(x.min)} min"></div><div class="bar f" style="height:${x.f / maxF * 100}%"></div></div><span>${+x.d.slice(8)}</span></div>`).join('')}</div>
+      <div class="bar" style="height:${x.min / maxMin * 100}%"></div><div class="bar f" style="height:${x.f / maxF * 100}%"></div></div><span>${+x.d.slice(8)}</span></div>`).join('')}</div>
     <div class="leg"><span><i style="background:#4a90e2"></i>minuten gespeeld</span><span><i style="background:#ff6b6b"></i>fouten</span></div></div>`;
-  const keys = [...new Set([...RONDE, ...log.map(x => x.k)])].filter(k => SPELLEN[k]);
-  h += `<div class="inst"><h3>Per oefening (14 dagen)</h3><table class="tabel"><tr><td></td><td>keer</td><td>juist</td><td>tijd/oef.</td></tr>${keys.map(k => {
+  // 6. Per oefening
+  h += `<div class="inst"><h3>Per spelletje (14 dagen)</h3><table class="tabel"><tr><td></td><td>keer</td><td>juist</td><td>tijd/oef.</td></tr>${[...new Set(RONDE)].map(k => {
       const l = log.filter(x => x.k === k && dagen.includes(x.d)), o = l.reduce((t, x) => t + x.o, 0), f = l.reduce((t, x) => t + x.f, 0), t = l.reduce((t2, x) => t2 + x.t, 0);
-      const pct = o ? Math.max(0, Math.round(100 * (1 - f / (o + f)))) : null, kl = pct === null ? 'grijs' : pct >= 80 ? 'groen' : pct >= 60 ? 'oranje' : 'roodp';
-      return `<tr><td>${SPELLEN[k].ico} ${SPELLEN[k].naam}</td><td>${l.length}</td><td><span class="pil ${kl}">${pct === null ? '–' : pct + '%'}</span></td><td>${o ? Math.round(t / o) + ' s' : '–'}</td></tr>`; }).join('')}</table>
+      return `<tr><td>${SPELLEN[k].ico} ${SPELLEN[k].naam}</td><td>${l.length}</td><td>${pil(o ? Math.max(0, Math.round(100 * (1 - f / (o + f)))) : null)}</td><td>${o ? Math.round(t / o) + ' s' : '–'}</td></tr>`; }).join('')}</table>
     <p>"Juist" = deel van de antwoorden dat meteen juist was.</p></div>`;
-  const m = Math.max(S.max, 5);
-  h += `<div class="inst"><h3>Splitsingen</h3><div class="splits">${[...Array(m - 2)].map((_, i) => { const n = i + 3; let c = ''; for (let a = 1; a <= n / 2; a++) { const f = feit[`${n} = ${a} + ${n - a}`]; c += `<span class="${kleurVan(f)}">${a}+${n - a}</span>`; } return `<div><b>${n}</b>${c}</div>`; }).join('')}</div>
+  // 7. Soorten sommen
+  const a14 = ant.filter(x => dagen.includes(x.d)), soms = a14.filter(x => SOM.test(x.l)).map(x => { const [, a, op, b] = x.l.match(SOM); return {...x, a: +a, op, b: +b, c: op === '+' ? +a + +b : a - b}; });
+  const rij = (naam, lijst) => { const s2 = samen(lijst); return `<tr><td>${naam}</td><td>${s2.n}</td><td>${pil(s2.j)}</td><td>${pil(s2.au, 60, 35)}</td><td>${s2.t ?? '–'}${s2.t === null ? '' : ' s'}</td></tr>`; };
+  const spl = a14.filter(x => SPL.test(x.l)).map(x => ({...x, n: +x.l.match(SPL)[1]}));
+  h += `<div class="inst"><h3>Welke soort gaat goed?</h3><table class="tabel"><tr><td></td><td>aantal</td><td>juist</td><td>autom.</td><td>tijd</td></tr>
+    ${rij('➕ Plussommen', soms.filter(x => x.op === '+'))}${rij('➖ Minsommen', soms.filter(x => x.op === '−'))}
+    ${rij('Sommen tot 5', soms.filter(x => Math.max(x.a, x.c) <= 5))}${rij('Sommen van 6 tot 10', soms.filter(x => Math.max(x.a, x.c) > 5))}
+    ${rij('Over de 5 (bv. 4 + 3)', soms.filter(x => x.op === '+' && x.a < 5 && x.b < 5 && x.c > 5))}
+    ${rij('Met een 0', soms.filter(x => x.a === 0 || x.b === 0 || x.c === 0))}
+    ${rij('🏠 Splitsen tot 5', spl.filter(x => x.n <= 5))}${rij('🏠 Splitsen van 6 tot 10', spl.filter(x => x.n > 5))}
+    ${rij('🏘️ Splitsen in 3', a14.filter(x => /^\d+ = \d+ \+ \d+ \+ \d+$/.test(x.l)))}${rij('👨‍👩‍👦 Rekenfamilie', a14.filter(x => x.l.startsWith('familie')))}</table>
+    <p>Juist = meteen juist. Autom. = meteen juist en binnen 3 seconden. Tijd = gemiddelde tijd per antwoord.</p></div>`;
+  // 8. Verhaaltjes T-B-A
+  const tb = S.tbaFout || {n: 0, T: 0, B: 0, A: 0, perfect: 0};
+  h += `<div class="inst"><h3>📝 Verhaaltjes: waar loopt het mis?</h3>${tb.n ? `<p>${tb.n} verhaaltjes gespeeld, ${tb.perfect} zonder één fout.</p>
+    <table class="tabel"><tr><td><b>T</b> verkeerde tekening gekozen</td><td>${tb.T}×</td></tr><tr><td><b>B</b> verkeerde bewerking</td><td>${tb.B}×</td></tr><tr><td><b>A</b> verkeerd antwoord</td><td>${tb.A}×</td></tr></table>
+    <p>${tb.T >= tb.B && tb.T >= tb.A && tb.T ? 'Vooral de tekening: hij begrijpt het verhaal nog niet altijd (wat gaat weg, wat blijft over?).' : tb.B >= tb.A && tb.B ? 'Vooral de bewerking: de tekening lukt, maar de som opschrijven nog niet.' : tb.A ? 'Vooral het antwoord: het uitrekenen zelf.' : 'Alles goed!'}</p>` : '<p>Nog geen verhaaltjes gespeeld.</p>'}</div>`;
+  // 9. Splitsingen raster
+  h += `<div class="inst"><h3>Splitsingen</h3><div class="splits">${[...Array(Math.max(m, 5) - 2)].map((_, i) => { const n = i + 3; let c = ''; for (let a = 1; a <= n / 2; a++) { const f = feit[`${n} = ${a} + ${n - a}`]; c += `<span class="${kleurVan(f)}">${a}+${n - a}</span>`; } return `<div><b>${n}</b>${c}</div>`; }).join('')}</div>
     <div class="leg"><span><i class="groen"></i>goed en vlot</span><span><i class="oranje"></i>soms fout of traag</span><span><i class="roodp"></i>vaak fout</span><span><i class="grijs"></i>nog niet geoefend</span></div></div>`;
+  // 10. Moeilijk en traag
   const items = Object.entries(feit).filter(([l, f]) => f.n && !l.startsWith('samen'));
   const moeilijk = items.filter(([, f]) => f.fe).sort((a, b) => b[1].fe / b[1].n - a[1].fe / a[1].n || b[1].fe - a[1].fe).slice(0, 10);
-  const traag = items.filter(([, f]) => !f.fe && f.t / f.n > 8000).sort((a, b) => b[1].t / b[1].n - a[1].t / a[1].n).slice(0, 8);
+  const traag = items.filter(([, f]) => !f.fe && f.t / f.n > 6000).sort((a, b) => b[1].t / b[1].n - a[1].t / a[1].n).slice(0, 8);
   h += `<div class="inst"><h3>Nog moeilijk</h3>${moeilijk.length ? `<ol class="lijst">${moeilijk.map(([l, f]) => `<li><b>${l}</b>: ${f.fe} van ${f.n} keer fout</li>`).join('')}</ol>` : '<p>Nog geen fouten. Knap!</p>'}</div>`;
   h += `<div class="inst"><h3>Juist, maar nog traag</h3>${traag.length ? `<ol class="lijst">${traag.map(([l, f]) => `<li><b>${l}</b>: gemiddeld ${Math.round(f.t / f.n / 1000)} seconden</li>`).join('')}</ol>` : '<p>Niets traags gevonden.</p>'}</div>`;
+  // 11. Records
   const rec = Object.entries(S.records || {});
   h += `<div class="inst"><h3>⏱️ Records race tegen de klok</h3>${rec.length ? rec.map(([t, r]) => `<p>Tot ${t}: <b>${r}</b> sommen in 1 minuut</p>`).join('') : '<p>Nog niet gespeeld.</p>'}</div>`;
   $('#statsInh').innerHTML = h;

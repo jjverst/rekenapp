@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Rekenspellen</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rekenspellen">
+<meta name="theme-color" content="#12204a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--ink:#22284a;--goud:#f5b700;--groen:#2ecc71;--rood:#ff6b6b;--blauw:#4a90e2;--paars:#9b59b6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#2a4b9b,#12204a 70%) fixed;background-color:#12204a;color:#fff;
+  font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",system-ui,sans-serif;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:none}
+.sneeuw{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sneeuw i{position:absolute;top:-10px;color:#fff;opacity:.7;animation:valt linear infinite}
+@keyframes valt{to{transform:translateY(110vh) translateX(30px)}}
+.scherm{position:relative;z-index:1;display:none;flex-direction:column;min-height:100vh;min-height:100dvh;padding:10px 14px 22px;max-width:560px;margin:0 auto}
+.scherm.actief{display:flex}
+.balk{display:flex;align-items:center;gap:8px;min-height:50px;margin-bottom:8px}
+.balk h1{flex:1;margin:0;font-size:21px;text-align:center}
+.rond{width:46px;height:46px;flex:none;border-radius:50%;background:#fff;color:var(--ink);font-size:22px;display:grid;place-items:center;box-shadow:0 3px 0 #b9c3e6}
+.rond:active{transform:translateY(2px)}
+/* tot-hoeveel */
+.tot{display:flex;align-items:center;gap:5px;flex:1;background:rgba(255,255,255,.12);border-radius:16px;padding:5px 7px;overflow-x:auto}
+.tot b{font-size:15px;white-space:nowrap;margin-right:2px}
+.tot button{flex:1;min-width:30px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);font-weight:800;font-size:17px}
+.tot button.aan{background:var(--goud);color:#3b2a00;box-shadow:0 2px 0 #b88a00}
+/* home */
+.titel{text-align:center;margin:8px 0 12px}
+.titel h2{margin:0;font-size:28px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.titel p{margin:4px 0 0;opacity:.85}
+.tocht{background:#fff;color:var(--ink);border-radius:24px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.tocht h3{margin:0 0 10px;text-align:center;font-size:18px}
+.rondes{display:flex;justify-content:center;align-items:center;gap:3px;margin-bottom:12px}
+.rnd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 5px;border-radius:14px;background:#eef1fb;border:3px solid transparent}
+.rnd.nu{border-color:var(--goud);background:#fff7d6}
+.rnd.af{background:#dff7e8}
+.rnd small{font-weight:800;font-size:13px}
+.rnd span{font-size:17px;white-space:nowrap}
+.bolletjes{display:flex;gap:3px}.bolletjes i{width:11px;height:11px;border-radius:50%;background:#c9d0ea}.bolletjes i.v{background:var(--groen)}
+.rnd{min-width:70px}
+.pijl{opacity:.4;font-weight:900}
+.doelDier{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:800}
+.doelDier .vr{width:46px;height:46px;border-radius:50%;background:#ffe9a8;display:grid;place-items:center;font-size:30px;border:3px dashed var(--goud)}
+.groteKnop{display:block;width:100%;padding:18px;border-radius:20px;background:var(--groen);color:#fff;font-size:24px;font-weight:900;box-shadow:0 5px 0 #1e9e5a}
+.groteKnop:active{transform:translateY(3px);box-shadow:0 2px 0 #1e9e5a}
+.groteKnop small{display:block;font-size:14px;font-weight:700;opacity:.9}
+.verzKnop{margin:14px 0;display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border-radius:20px;background:#ffd54a;color:#3b2a00;font-weight:900;font-size:19px;box-shadow:0 5px 0 #c9a227}
+.verzKnop .rij{flex:1;text-align:left;font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kop{font-weight:800;font-size:14px;opacity:.8;margin:6px 4px 8px;text-transform:uppercase;letter-spacing:.06em}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tegel{border-radius:18px;padding:10px 4px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:800;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);border:2px solid rgba(255,255,255,.3)}
+.tegel .ico{font-size:32px}
+.tegel:active{transform:translateY(3px)}
+/* spel */
+.voortgang{display:flex;gap:5px;justify-content:center;margin:2px 0 6px}
+.voortgang i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25)}
+.voortgang i.v{background:var(--goud)}
+.wie{text-align:center;font-size:14px;opacity:.85;margin-bottom:4px}
+.veld{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;background:#fff;color:var(--ink);border-radius:24px;padding:16px 12px;box-shadow:0 6px 0 rgba(0,0,0,.2);position:relative;overflow:hidden}
+.opdr{font-size:21px;font-weight:800;text-align:center;margin:0}
+.grootGetal{font-size:64px;font-weight:900;line-height:1}
+.som{font-size:44px;font-weight:900;letter-spacing:1px}
+.toetsen{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%;margin-top:auto}
+.toetsen button{height:54px;border-radius:14px;background:#eef1fb;color:var(--ink);font-size:26px;font-weight:900;box-shadow:0 3px 0 #c9d0ea}
+.toetsen button:active{transform:translateY(2px)}
+.toetsen button.ok{background:var(--groen);color:#fff}
+.toetsen button.nee{background:var(--rood);color:#fff;animation:schud .4s}
+@keyframes schud{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.schud{animation:schud .4s}
+/* getalbeelden: zwarte blokjes in groepjes van 4 */
+.blok{display:inline-flex;gap:calc(var(--d,20px)*.7);padding:7px;background:#fff;border-radius:10px;border:3px solid var(--ink);align-items:flex-start}
+.blok .g4{display:grid;grid-template-columns:repeat(2,var(--d,20px));grid-template-rows:repeat(2,var(--d,20px));gap:calc(var(--d,20px)*.18)}
+.blok .g4 i{display:block;background:#111;border-radius:2px}
+.blok .g4 i.l{visibility:hidden}
+.blok.k{--d:14px;padding:4px;border-width:2px}
+.blok.g{--d:26px}
+.blok.leeg{min-width:40px;min-height:40px;justify-content:center;align-items:center;font-weight:900;color:#aaa}
+/* splitshuis */
+.huis{display:flex;flex-direction:column;align-items:center;width:220px}
+.dak{width:100%;height:80px;background:#e74c3c;clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.dak span{background:#fff;border-radius:10px;padding:0 12px;font-size:32px;font-weight:900}
+.vloer{display:grid;grid-template-columns:1fr 1fr;width:88%;border:3px solid var(--ink);border-top:0}
+.vloer:first-of-type{border-top:3px solid var(--ink)}
+.vloer span{height:52px;display:grid;place-items:center;font-size:30px;font-weight:900}
+.vloer span:first-child{border-right:3px solid var(--ink)}
+.vloer span.q{color:#bbb}.vloer.actief span.q{background:#fff7d6;color:var(--goud)}
+.vloer span.ok{color:#1e9e5a}
+.grootSom{font-size:56px;margin:30px 0}
+.gat{display:inline-block;min-width:60px;border-bottom:5px solid var(--goud);text-align:center}.gat.ok{color:#1e9e5a}
+/* samen maken */
+.fotoRaster{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:340px;aspect-ratio:4/5;background-size:cover;background-position:center;border-radius:16px;overflow:hidden;border:3px solid var(--ink)}
+.vk{background:#eef1fb;border:2px solid #c9d0ea;font-size:30px;font-weight:900;color:var(--ink);transition:opacity .5s,transform .5s}
+.vk.kies{background:var(--goud);color:#3b2a00}
+.vk.weg{opacity:0;transform:scale(.6);pointer-events:none}
+.teller{font-size:24px;font-weight:800;min-height:32px}
+/* rekenfamilie */
+.kaartjes{display:flex;gap:12px}
+.gk{width:70px;height:70px;border-radius:16px;background:var(--goud);color:#3b2a00;font-size:36px;font-weight:900;box-shadow:0 4px 0 #b88a00}
+.gk:active{transform:translateY(3px)}
+.fam{display:flex;flex-direction:column;gap:8px;width:100%;align-items:center}
+.famRij{display:flex;align-items:center;gap:8px;font-size:30px;padding:4px 8px;border-radius:14px}
+.famRij.ok{background:#dff7e8}
+.vakje{width:58px;height:54px;border-radius:12px;background:#eef1fb;border:3px solid #c9d0ea;font-size:30px;font-weight:900;color:var(--ink)}
+.vakje.actief{border-color:var(--goud);background:#fff7d6}
+.famRij.ok .vakje{border-color:var(--groen);background:#fff}
+/* kikker */
+.lijn{position:relative;width:100%;display:flex;justify-content:space-between;padding-top:46px;margin-top:10px}
+.lijn::before{content:"";position:absolute;left:4px;right:4px;bottom:20px;height:6px;background:#7fb3e6;border-radius:3px}
+.steen{position:relative;z-index:1;width:calc((100% - 10px)/11);max-width:42px;min-width:24px;height:40px;border-radius:50%;background:#7cc47c;border:2px solid #4e9a4e;font-weight:900;font-size:16px;color:#0d3b0d;display:grid;place-items:center}
+.steen.nee{background:var(--rood);animation:schud .4s}
+.steen.ok{background:var(--goud)}
+.kikkerf{position:absolute;top:0;font-size:36px;transition:left .22s ease;transform:translateX(-50%)}
+.kikkerf.hop{animation:hop .22s}
+@keyframes hop{50%{transform:translate(-50%,-18px)}}
+/* weegschaal */
+.weeg{position:relative;width:100%;height:200px;margin-top:4px}
+.voet{position:absolute;left:50%;bottom:0;width:16px;height:120px;margin-left:-8px;background:#8b5a2b;border-radius:6px}
+.voet::after{content:"";position:absolute;bottom:-4px;left:-40px;width:96px;height:14px;background:#8b5a2b;border-radius:8px}
+.arm{position:absolute;left:6%;right:6%;top:70px;height:10px;background:#a0522d;border-radius:5px;transition:transform .6s;transform-origin:50% 50%}
+.schaal{position:absolute;top:8px;width:44%;min-height:70px;transform:translateY(0);display:flex;flex-direction:column;align-items:center}
+.schaal.l{left:-6%}.schaal.r{right:-6%}
+.schaal .bord{width:100%;height:8px;background:#555;border-radius:4px;margin-top:4px}
+.schaal .inh{display:flex;align-items:flex-end;justify-content:center;gap:4px;min-height:60px;transform:translateY(-100%);position:absolute;bottom:12px}
+.vraagbol{width:40px;height:40px;border-radius:50%;background:var(--goud);color:#3b2a00;font-weight:900;font-size:24px;display:grid;place-items:center}
+/* kiekeboe */
+.kiek{display:flex;align-items:flex-end;justify-content:center;gap:16px;min-height:120px}
+.muts{position:relative;width:110px;height:110px;animation:mutsval .6s ease-out}
+.muts .drh{position:absolute;left:5px;right:5px;bottom:14px;height:90px;background:#d63031;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.muts .rand{position:absolute;left:0;right:0;bottom:0;height:22px;background:#fff;border-radius:12px;border:2px solid #ddd}
+.muts .bol{position:absolute;left:50%;top:-8px;width:22px;height:22px;margin-left:-11px;background:#fff;border-radius:50%;border:2px solid #ddd}
+.muts b{position:absolute;left:0;right:0;bottom:30px;text-align:center;color:#fff;font-size:30px}
+@keyframes mutsval{from{transform:translateY(-160px)}to{transform:translateY(0)}}
+/* winkel */
+.prijs{display:flex;align-items:center;gap:14px}
+.prijs .ding{font-size:70px}
+.prijs .label{background:#fff3c4;border:3px solid var(--goud);border-radius:14px;padding:6px 14px;font-size:34px;font-weight:900;transform:rotate(-4deg)}
+.toog{width:100%;min-height:86px;border-radius:16px;background:#f4e3c8;border:3px dashed #c9a46b;display:flex;flex-wrap:wrap;gap:6px;padding:8px;align-items:center;justify-content:center}
+.toog:empty::after{content:"Leg hier je muntjes";color:#a07d4a;font-weight:700}
+.munt{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px;color:#5a4200;background:radial-gradient(circle at 35% 30%,#fff4b0,#f0c419 60%,#c99700);border:3px solid #a67c00;box-shadow:0 3px 0 rgba(0,0,0,.2);animation:pop .25s}
+.munt.twee{background:radial-gradient(circle at 35% 30%,#fff,#d6d6d6 40%,#f0c419 41%,#c99700);color:#333}
+.munt.vijf{border-radius:10px;width:78px;height:46px;background:linear-gradient(135deg,#d7f5e3,#8fd6a8);border-color:#3d9a61;color:#1d5c34}
+.beurs{display:flex;gap:12px;justify-content:center}
+.betaal{padding:14px 30px;border-radius:18px;background:var(--groen);color:#fff;font-weight:900;font-size:22px;box-shadow:0 4px 0 #1e9e5a;margin-top:auto}
+/* ballonnen */
+.lucht{position:relative;width:100%;flex:1;min-height:330px}
+.ballon{position:absolute;width:76px;height:92px;border-radius:50% 50% 48% 48%;display:grid;place-items:center;font-size:32px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);animation:zweef 3s ease-in-out infinite;transition:transform .15s}
+.ballon::after{content:"";position:absolute;bottom:-34px;left:50%;width:2px;height:34px;background:#888}
+.ballon.kies{outline:5px solid var(--goud);outline-offset:3px}
+.ballon.knal{animation:knal .3s forwards}
+@keyframes zweef{50%{translate:0 -10px}}
+@keyframes knal{to{transform:scale(1.6);opacity:0}}
+.doel{background:var(--goud);color:#3b2a00;border-radius:50%;width:76px;height:76px;display:grid;place-items:center;font-size:40px;font-weight:900}
+/* rekenrek */
+.rek{position:relative;width:100%;height:70px;margin:20px 0}
+.rek .stang{position:absolute;left:0;right:0;top:32px;height:6px;background:#8b5a2b;border-radius:3px}
+.rek .kraal{position:absolute;top:10px;width:9%;height:50px;border-radius:45%;transition:left .25s;border:2px solid rgba(0,0,0,.25)}
+.rek .kraal.r{background:#e74c3c}.rek .kraal.w{background:#fafafa}
+.rek .kader{position:absolute;inset:0 -6px;border:6px solid #8b5a2b;border-radius:10px}
+.klaar{padding:12px 30px;border-radius:18px;background:var(--groen);color:#fff;font-weight:900;font-size:22px;box-shadow:0 4px 0 #1e9e5a;margin-top:auto}
+/* krokodil */
+.kroko{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;margin-top:10px}
+.kaart{flex:1;min-height:130px;border-radius:18px;background:#eef1fb;border:3px solid #c9d0ea;display:grid;place-items:center;font-size:56px;font-weight:900;color:var(--ink)}
+.kaart:active{transform:scale(.97)}
+.kaart.ok{background:#dff7e8;border-color:var(--groen)}
+.krok{font-size:52px;width:74px;text-align:center;transition:transform .3s}
+.isgelijk{padding:12px 28px;border-radius:18px;background:var(--blauw);color:#fff;font-weight:900;font-size:26px;box-shadow:0 4px 0 #2f6db4}
+/* buurgetallen */
+.rijtje{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.rijtje span{width:58px;height:66px;border-radius:14px;background:#eef1fb;border:3px solid #c9d0ea;display:grid;place-items:center;font-size:34px;font-weight:900}
+.rijtje span.q{background:#fff7d6;border-color:var(--goud)}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.mk{aspect-ratio:3/4;border-radius:14px;background:linear-gradient(135deg,#4a90e2,#2b5fb3);display:grid;place-items:center;font-size:26px;font-weight:900;color:var(--ink);border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.2);overflow:hidden}
+.mk.open{background:#fff;border-color:#c9d0ea}
+.mk.weg{visibility:hidden}
+.mk.open .blok{border:0;padding:2px}
+/* bordspel */
+.bord{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}
+.vak{aspect-ratio:1;border-radius:12px;background:#eef1fb;position:relative;display:grid;place-items:center;font-size:13px;color:#99a;font-weight:800}
+.vak:nth-child(odd){background:#dfe6fa}
+.vak.fin{background:#ffe9a8}
+.vak .pion{position:absolute;font-size:26px}
+.vak .pion.ik{left:2px;top:0}.vak .pion.vos{right:2px;bottom:0}
+.dobbel{font-size:22px;padding:12px 24px;border-radius:18px;background:var(--paars);color:#fff;font-weight:900;box-shadow:0 4px 0 #6e3d82}
+.dsteen{display:inline-grid;grid-template-columns:repeat(3,12px);grid-template-rows:repeat(3,12px);gap:4px;padding:8px;background:#fff;border:3px solid var(--ink);border-radius:12px;vertical-align:middle}
+.dsteen i{border-radius:50%}.dsteen i.v{background:#111}
+/* verhaal */
+.verhaalIco{font-size:90px;line-height:1}
+.verhaalTekst{font-size:19px;line-height:1.45;text-align:center;font-weight:600}
+/* tussenschermen */
+.midden{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.midden h2{font-size:30px;margin:0}
+.sterrenRij{font-size:56px;letter-spacing:6px;animation:pop .5s}
+.cadeau{font-size:120px;animation:wiebel 1s infinite}
+@keyframes wiebel{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.dierGroot{font-size:150px;animation:pop .6s}
+.dierGroot img,.cel img{width:100%;height:100%;object-fit:cover;border-radius:20px}
+.dierGroot.img{width:220px;height:220px}
+/* verzameling */
+.verz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cel{aspect-ratio:1;border-radius:20px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:50px;box-shadow:0 4px 0 rgba(0,0,0,.2);overflow:hidden;position:relative}
+.cel small{font-size:13px;font-weight:800}
+.cel.dicht{background:rgba(255,255,255,.15);color:#fff;font-size:40px}
+.cel.img small{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.9);padding:2px 0}
+/* instellingen */
+.inst{background:#fff;color:var(--ink);border-radius:20px;padding:14px;margin-bottom:12px}
+.inst h3{margin:0 0 8px;font-size:17px}
+.inst p{margin:4px 0;font-size:14px;opacity:.8}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:9px 13px;border-radius:12px;background:#eef1fb;font-weight:800;color:var(--ink)}
+.seg button.aan{background:var(--goud);color:#3b2a00}
+.schakel{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-weight:700;border-bottom:1px solid #eee}
+.schakel:last-child{border:0}
+.schakel button{width:56px;height:32px;border-radius:16px;background:#ccc;position:relative}
+.schakel button::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.schakel button.aan{background:var(--groen)}
+.schakel button.aan::after{left:27px}
+.rood{background:var(--rood)!important;color:#fff!important}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:conf 1.8s linear forwards}
+@keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="sneeuw" id="sneeuw"></div>
+
+<!-- BEGINSCHERM -->
+<section class="scherm actief" id="home">
+  <div class="balk">
+    <div class="tot" id="tot"><b>Tot</b></div>
+    <button class="rond" id="naarInst" aria-label="Instellingen">⚙️</button>
+  </div>
+  <div class="titel"><h2 id="groet">Rekenspellen</h2><p id="sub">Speel de rondes en verdien een kerstdier!</p></div>
+  <div class="tocht">
+    <h3 id="tochtTitel">Op weg naar je volgende kerstdier</h3>
+    <div class="rondes" id="rondes"></div>
+    <button class="groteKnop" id="speel">▶ Spelen<small id="speelSub"></small></button>
+  </div>
+  <button class="verzKnop" id="naarVerz"><span>Mijn kerstdieren</span><span class="rij" id="verzRij"></span><span id="verzTel"></span></button>
+  <div class="kop">Vrij spelen</div>
+  <div class="menu" id="menu"></div>
+</section>
+
+<!-- SPEL -->
+<section class="scherm" id="spel">
+  <div class="balk">
+    <button class="rond" id="stopSpel" aria-label="Terug">🏠</button>
+    <h1 id="spelNaam">Spel</h1>
+    <button class="rond" id="herhaal" aria-label="Herhaal opdracht">🔊</button>
+  </div>
+  <div class="wie" id="wie"></div>
+  <div class="voortgang" id="voortgang"></div>
+  <div class="veld" id="veld"></div>
+</section>
+
+<!-- TUSSENSCHERM -->
+<section class="scherm" id="tussen">
+  <div class="midden" id="tussenInh"></div>
+</section>
+
+<!-- VERZAMELING -->
+<section class="scherm" id="verzameling">
+  <div class="balk"><button class="rond" data-home aria-label="Terug">🏠</button><h1>Mijn kerstdieren</h1><span style="width:46px"></span></div>
+  <div class="verz" id="verz"></div>
+</section>
+
+<!-- INSTELLINGEN -->
+<section class="scherm" id="instellingen">
+  <div class="balk"><button class="rond" data-home aria-label="Terug">🏠</button><h1>Instellingen</h1><span style="width:46px"></span></div>
+  <div class="inst"><h3>Naam</h3><div class="seg"><button id="naamKnop">Naam ingeven</button></div></div>
+  <div class="inst"><h3>Geluid</h3>
+    <div class="schakel">Stem leest voor <button id="tStem"></button></div>
+    <div class="schakel">Geluidjes <button id="tGeluid"></button></div>
+    <p id="stemInfo"></p>
+  </div>
+  <div class="inst"><h3>Hoe vaak een getal 0?</h3><p>Oefeningen met 0 (zoals 7 = 7 + 0) komen af en toe voor.</p><div class="seg" id="sNul"></div></div>
+  <div class="inst"><h3>Oefeningen per spelletje</h3><div class="seg" id="sOpg"></div></div>
+  <div class="inst"><h3>Rondes voor een kerstdier</h3><div class="seg" id="sRondes"></div></div>
+  <div class="inst"><h3>Opnieuw beginnen</h3><p>Wist de huidige rondes (de kerstdieren blijven).</p><div class="seg"><button id="nieuweTocht">Rondes opnieuw</button><button id="allesWeg" class="rood">Alles wissen</button></div></div>
+</section>
+
+<script src="zinnen.js"></script>
+<script src="dieren.js"></script>
+<script>
+/* ================= basis ================= */
+const $ = s => document.querySelector(s);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const kans = p => Math.random() < p;
+const schud = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wacht = ms => new Promise(r => setTimeout(r, ms));
+
+const S = {max: 10, stem: true, geluid: true, nul: 0.1, opg: 6, rondes: 3, dieren: 0, tocht: null, naam: ''};
+try { Object.assign(S, JSON.parse(localStorage.getItem('rekenspellen') || '{}')); } catch (e) {}
+const bewaar = () => { try { localStorage.setItem('rekenspellen', JSON.stringify(S)); } catch (e) {} };
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+const M = () => S.max;
+const nulKans = () => kans(S.nul);
+
+/* sneeuw */
+(() => { const s = $('#sneeuw'); for (let i = 0; i < 26; i++) { const f = document.createElement('i'); f.textContent = '❄'; f.style.left = Math.random() * 100 + '%';
+  f.style.fontSize = (8 + Math.random() * 14) + 'px'; f.style.animationDuration = (7 + Math.random() * 9) + 's'; f.style.animationDelay = (-Math.random() * 15) + 's'; s.appendChild(f); } })();
+
+/* ================= geluid en stem ================= */
+let ac;
+function toon(freqs, dur = .12) {
+  if (!S.geluid) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    let t = ac.currentTime;
+    freqs.forEach(f => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.start(t); o.stop(t + dur); t += dur * .9; });
+  } catch (e) {}
+}
+// Stem: eerst de opgenomen mp3 (stem/<sleutel>.mp3), anders de Vlaamse iPhone-stem.
+const speler = new Audio(); let wachtrij = [], laatste = [], stemNr = 0, iosStem = null;
+function kiesIosStem() { if (!('speechSynthesis' in window)) return; const v = speechSynthesis.getVoices();
+  const be = v.filter(x => /nl[-_]BE/i.test(x.lang)), nl = v.filter(x => /^nl/i.test(x.lang));
+  const best = a => a.find(x => /enhanced|premium|verbeterd/i.test(x.name + x.voiceURI)) || a[0];
+  iosStem = best(be) || best(nl) || null; }
+if ('speechSynthesis' in window) { kiesIosStem(); speechSynthesis.onvoiceschanged = kiesIosStem; }
+function stilte() { stemNr++; wachtrij = []; speler.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function zeg(...sleutels) { laatste = sleutels; if (!S.stem) return; stilte(); wachtrij = [...sleutels]; volgendeZin(stemNr); }
+function volgendeZin(nr) {
+  if (nr !== stemNr || !wachtrij.length) return;
+  const k = wachtrij.shift();
+  speler.src = 'stem/' + k + '.mp3';
+  speler.onended = () => setTimeout(() => volgendeZin(nr), 120);
+  speler.onerror = () => { if (nr !== stemNr) return; const rest = [k, ...wachtrij]; wachtrij = []; iosZeg(rest.map(x => ZIN[x] || x).join(' ')); };
+  speler.play().catch(() => speler.onerror());
+}
+function iosZeg(t) { if (!('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(t);
+  u.lang = iosStem ? iosStem.lang : 'nl-BE'; if (iosStem) u.voice = iosStem; u.rate = .95; u.pitch = 1.1; speechSynthesis.speak(u); }
+const LOF = ['lof1', 'lof2', 'lof3', 'lof4', 'lof5', 'lof6'];
+function feest() { toon([523, 659, 784, 1046], .16); const c = document.createElement('div'); c.className = 'confetti';
+  for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = ['#ff6b6b', '#ffd54a', '#4a90e2', '#2ecc71', '#fff'][i % 5];
+    p.style.animationDelay = Math.random() * .6 + 's'; c.appendChild(p); } document.body.appendChild(c); setTimeout(() => c.remove(), 3000); }
+
+/* ================= getalbeelden en hulpjes ================= */
+function getalbeeld(n, maat = '') {
+  if (n === 0) return `<span class="blok leeg ${maat}">0</span>`;
+  const POS = {1: [0], 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3]}; let r = n, g = '';
+  while (r > 0) { const k = Math.min(4, r); r -= k; g += `<span class="g4">${[0, 1, 2, 3].map(i => `<i class="${POS[k].includes(i) ? '' : 'l'}"></i>`).join('')}</span>`; }
+  return `<span class="blok ${maat}">${g}</span>`;
+}
+// Een getal uit 1..max, of af en toe 0
+function plusSom() { const m = M(); if (nulKans()) { const a = rnd(1, m); return kans(.5) ? {a, b: 0, c: a} : {a: 0, b: a, c: a}; } const c = rnd(2, m), a = rnd(1, c - 1); return {a, b: c - a, c}; }
+function minSom() { const m = M(); const a = rnd(2, m); if (nulKans()) return kans(.5) ? {a, b: a, c: 0} : {a, b: 0, c: a}; const b = rnd(1, a - 1); return {a, b, c: a - b}; }
+function willekeurigeVraag() { // voor het bordspel
+  const t = rnd(0, 2);
+  if (t === 0) { const s = plusSom(); return {html: `${s.a} + ${s.b} = ?`, ant: s.c}; }
+  if (t === 1) { const s = minSom(); return {html: `${s.a} − ${s.b} = ?`, ant: s.c}; }
+  const s = plusSom(); return {html: `${s.c} = ${s.a} + ?`, ant: s.b};
+}
+function toetsen(veld, check, van = 0, tot = M()) {
+  const w = document.createElement('div'); w.className = 'toetsen';
+  for (let i = van; i <= tot; i++) { const b = document.createElement('button'); b.textContent = i;
+    b.onclick = () => { if (check(i)) b.classList.add('ok'); else { b.classList.remove('nee'); void b.offsetWidth; b.classList.add('nee'); } };
+    w.appendChild(b); }
+  veld.appendChild(w); return w;
+}
+function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+
+/* ================= de spelletjes ================= */
+/* Elk spel: nieuw(veld, api) toont één opgave. api.goed() bij juist, api.fout() bij fout (opnieuw proberen). */
+const FOTOS = ['hond-en-kat','kat-haard','puppy-cadeau','puppy-boom','kat-cadeau','puppy','pinguin','kerstman','vrolijke-kerstboom','kerstvos','hond-sjaal','kerstvriendjes'].map(f => '../img/' + f + '.jpg');
+const SPELLEN = {
+  huis: {naam: 'Splitshuisjes', ico: '🏠', kleur: '#e74c3c', aantal: 3, nieuw(v, api) {
+    const m = M(), n = rnd(Math.min(4, m), m);
+    let paren = []; for (let a = 1; a < n; a++) paren.push([a, n - a]);
+    paren = schud(paren).slice(0, Math.min(4, paren.length));
+    if (nulKans()) paren[paren.length - 1] = kans(.5) ? [0, n] : [n, 0];
+    const vloeren = paren.map(([a, b]) => { const links = kans(.5); return {a, b, gat: links ? 0 : 1}; });
+    v.innerHTML = `<p class="opdr">Splits ${n}. Vul het huisje aan.</p>
+      <div class="huis"><div class="dak"><span>${n}</span></div>${vloeren.map((f, i) => `<div class="vloer" data-i="${i}">
+        <span class="${f.gat === 0 ? 'q' : ''}">${f.gat === 0 ? '?' : f.a}</span><span class="${f.gat === 1 ? 'q' : ''}">${f.gat === 1 ? '?' : f.b}</span></div>`).join('')}</div>`;
+    let i = 0; const zetActief = () => v.querySelectorAll('.vloer').forEach((x, j) => x.classList.toggle('actief', j === i));
+    zetActief();
+    toetsen(v, x => {
+      const f = vloeren[i], juist = f.gat === 0 ? f.a : f.b;
+      if (x !== juist) { api.fout(); return false; }
+      const cel = v.querySelectorAll('.vloer')[i].querySelector('.q'); cel.textContent = juist; cel.classList.remove('q'); cel.classList.add('ok');
+      i++; zetActief();
+      if (i >= vloeren.length) { api.goed(); return true; }
+      toon([700, 900], .06); setTimeout(() => v.querySelectorAll('.toetsen button.ok').forEach(b => b.classList.remove('ok')), 300); return true;
+    });
+    zeg('huis');
+  }},
+
+  sommen: {naam: 'Sommen', ico: '➕', kleur: '#3498db', nieuw(v, api) {
+    const plus = kans(.5), s = plus ? plusSom() : minSom();
+    v.innerHTML = `<p class="opdr">Reken uit.</p><div class="som grootSom">${s.a} ${plus ? '+' : '−'} ${s.b} = <span class="gat">?</span></div>`;
+    toetsen(v, x => { if (x === s.c) { const g = v.querySelector('.gat'); g.textContent = x; g.classList.add('ok'); api.goed(); return true; } api.fout(); return false; });
+    zeg('sommen');
+  }},
+
+  raster: {naam: 'Samen maken', ico: '🖼️', kleur: '#16a085', aantal: 1, nieuw(v, api) {
+    const d = M(), K = 4, R = 5, raster = [];
+    // Elke rij bestaat uit stukjes naast elkaar die samen d zijn, zodat er altijd oplossingen zijn.
+    for (let r = 0; r < R; r++) { const rij = []; while (rij.length < K) { const plaats = K - rij.length, len = Math.min(plaats, rnd(1, Math.min(3, d)));
+        if (len === 1) { rij.push(d); continue; } let rest = d; const stuk = [];
+        for (let j = 0; j < len - 1; j++) { const x = rnd(1, rest - (len - 1 - j)); stuk.push(x); rest -= x; } stuk.push(rest); rij.push(...schud(stuk)); }
+      raster.push(rij); }
+    const groepen = raster.reduce((t, rij) => { let n = 0, s = 0; rij.forEach(x => { s += x; if (s === d) { n++; s = 0; } }); return t + n; }, 0);
+    const foto = FOTOS[rnd(0, FOTOS.length - 1)];
+    v.innerHTML = `<p class="opdr">Tik vakjes naast of onder elkaar die samen <b>${d}</b> zijn.</p>
+      <div class="fotoRaster" style="background-image:url('${foto}')">${raster.flat().map((x, i) => `<button class="vk" data-i="${i}">${x}</button>`).join('')}</div>
+      <div class="teller" id="teller"></div>`;
+    const vakken = [...v.querySelectorAll('.vk')]; let sel = [], weg = 0;
+    const teller = () => { const s = sel.reduce((t, i) => t + raster.flat()[i], 0); v.querySelector('#teller').innerHTML = sel.length ? `${sel.map(i => raster.flat()[i]).join(' + ')} = <b>${s}</b>` : '&nbsp;'; return s; };
+    teller();
+    const opLijn = (lijst, i) => { if (!lijst.length) return true; const rc = j => [Math.floor(j / K), j % K], [r, c] = rc(i);
+      const alle = [...lijst, i].map(rc), zelfdeRij = alle.every(x => x[0] === r), zelfdeKol = alle.every(x => x[1] === c);
+      if (!zelfdeRij && !zelfdeKol) return false; const w = alle.map(x => zelfdeRij ? x[1] : x[0]).sort((a, b) => a - b);
+      return w.every((x, j) => j === 0 || x === w[j - 1] + 1); };
+    vakken.forEach((b, i) => b.onclick = () => {
+      if (b.classList.contains('weg')) return;
+      if (sel.includes(i)) sel = sel[sel.length - 1] === i ? sel.slice(0, -1) : [];
+      else if (opLijn(sel, i)) sel.push(i); else sel = [i];
+      vakken.forEach((x, j) => x.classList.toggle('kies', sel.includes(j)));
+      const s = teller(); toon([500 + s * 30], .05);
+      if (s === d) { sel.forEach(j => { vakken[j].classList.remove('kies'); vakken[j].classList.add('weg'); }); weg += sel.length; sel = []; teller(); api.punt();
+        if (vakken.every(x => x.classList.contains('weg')) ) { v.querySelector('.opdr').textContent = 'Hoera, de foto is helemaal vrij!'; api.goed(true); }
+        else if (!nogMogelijk()) { vakken.forEach(x => x.classList.add('weg')); v.querySelector('.opdr').textContent = 'Hoera, de foto is vrij!'; api.goed(true); } }
+      else if (s > d) { vakken.forEach(x => x.classList.remove('kies')); const fout = sel; sel = []; teller(); fout.forEach(j => { vakken[j].classList.remove('schud'); void vakken[j].offsetWidth; vakken[j].classList.add('schud'); }); api.fout('teveel'); }
+    });
+    // Zijn er nog groepjes te vinden met de overgebleven vakjes?
+    function nogMogelijk() { const w = raster.flat(), vrij = i => !vakken[i].classList.contains('weg');
+      for (let i = 0; i < w.length; i++) for (const [dr, dc] of [[0, 1], [1, 0]]) { let r = Math.floor(i / K), c = i % K, s = 0;
+        while (r < R && c < K && vrij(r * K + c)) { s += w[r * K + c]; if (s === d) return true; if (s > d) break; r += dr; c += dc; } }
+      return false; }
+    zeg('raster', 'n' + d);
+  }},
+
+  familie: {naam: 'Rekenfamilie', ico: '👨‍👩‍👦', kleur: '#8e44ad', aantal: 2, nieuw(v, api) {
+    const m = M(), c = rnd(3, m); let a = rnd(1, c - 1); if (a * 2 === c) a = a > 1 ? a - 1 : a + 1; const b = c - a;
+    const getallen = schud([a, b, c]);
+    const rijen = ['+', '+', '−', '−'];
+    v.innerHTML = `<p class="opdr">Maak 2 plussommen en 2 minsommen met deze getallen.</p>
+      <div class="kaartjes">${getallen.map(x => `<button class="gk">${x}</button>`).join('')}</div>
+      <div class="fam">${rijen.map((op, r) => `<div class="famRij" data-r="${r}"><button class="vakje"></button><b>${op}</b><button class="vakje"></button><b>=</b><button class="vakje"></button></div>`).join('')}</div>`;
+    const vakjes = [...v.querySelectorAll('.vakje')]; let actief = 0, klaarRijen = [];
+    const zet = i => { actief = i; vakjes.forEach((x, j) => x.classList.toggle('actief', j === i)); };
+    const volgendeLeeg = () => { const j = vakjes.findIndex((x, j) => !x.textContent && !klaarRijen.includes(Math.floor(j / 3))); zet(j); };
+    vakjes.forEach((x, j) => x.onclick = () => { if (klaarRijen.includes(Math.floor(j / 3))) return; x.textContent = ''; zet(j); });
+    zet(0);
+    v.querySelectorAll('.gk').forEach(k => k.onclick = () => {
+      if (actief < 0) return; const r = Math.floor(actief / 3); vakjes[actief].textContent = k.textContent; toon([650], .05);
+      const cel = vakjes.slice(r * 3, r * 3 + 3).map(x => x.textContent);
+      if (cel.some(x => !x)) { const j = vakjes.findIndex((x, j) => Math.floor(j / 3) === r && !x.textContent); zet(j); return; }
+      const [x, y, z] = cel.map(Number), plus = rijen[r] === '+', ok = (plus ? x + y === z : x - y === z) && [x, y, z].sort().join() === [a, b, c].sort().join();
+      const dubbel = klaarRijen.some(k2 => rijen[k2] === rijen[r] && vakjes.slice(k2 * 3, k2 * 3 + 3).map(q => q.textContent).join() === cel.join());
+      const rij = v.querySelectorAll('.famRij')[r];
+      if (ok && !dubbel) { klaarRijen.push(r); rij.classList.add('ok'); if (klaarRijen.length === 4) { api.goed(); return; } api.punt(); volgendeLeeg(); }
+      else { rij.classList.remove('schud'); void rij.offsetWidth; rij.classList.add('schud'); api.fout(dubbel ? 'andersom' : 'nogeens');
+        setTimeout(() => { vakjes.slice(r * 3, r * 3 + 3).forEach(q => q.textContent = ''); zet(r * 3); }, 600); }
+    });
+    zeg('familie');
+  }},
+
+  kikker: {naam: 'Kikkersprong', ico: '🐸', kleur: '#27ae60', nieuw(v, api) {
+    const m = M(), plus = kans(.55); let a, b, c;
+    if (plus) { a = nulKans() ? 0 : rnd(1, m - 1); b = rnd(1, m - a); c = a + b; }
+    else { a = rnd(2, m); b = nulKans() ? a : rnd(1, a - 1); c = a - b; }
+    v.innerHTML = `<p class="opdr">De kikker springt ${plus ? 'vooruit' : 'terug'}.<br>Waar komt hij?</p><div class="som">${a} ${plus ? '+' : '−'} ${b} = ?</div>`;
+    const lijn = el('<div class="lijn"></div>'); v.appendChild(lijn);
+    const stenen = [];
+    for (let i = 0; i <= m; i++) { const s = el(`<button class="steen">${i}</button>`); s.style.width = `calc((100% - ${m}px)/${m + 1})`; lijn.appendChild(s); stenen.push(s); }
+    const k = el('<div class="kikkerf">🐸</div>'); lijn.appendChild(k);
+    const zet = i => { k.style.left = (stenen[i].offsetLeft + stenen[i].offsetWidth / 2) + 'px'; };
+    requestAnimationFrame(() => zet(a));
+    stenen.forEach((s, i) => s.onclick = async () => {
+      if (i !== c) { s.classList.remove('nee'); void s.offsetWidth; s.classList.add('nee'); api.fout(); return; }
+      v.style.pointerEvents = 'none'; s.classList.add('ok');
+      let p = a; while (p !== c) { p += plus ? 1 : -1; k.classList.remove('hop'); void k.offsetWidth; k.classList.add('hop'); zet(p); toon([500 + p * 40], .08); await wacht(260); }
+      api.goed();
+    });
+    zeg(plus ? 'kikkerplus' : 'kikkermin', 'kikker');
+  }},
+
+  weeg: {naam: 'Weegschaal', ico: '⚖️', kleur: '#8e44ad', nieuw(v, api) {
+    const m = M(), n = rnd(2, m), a = nulKans() ? n : rnd(1, n - 1), x = n - a;
+    v.innerHTML = `<p class="opdr">Maak het even zwaar!<br>Hoeveel moet erbij?</p>
+      <div class="weeg"><div class="voet"></div><div class="arm" id="arm">
+        <div class="schaal l"><div class="inh">${getalbeeld(n, 'k')}</div><div class="bord"></div></div>
+        <div class="schaal r"><div class="inh" id="rechts">${a ? getalbeeld(a, 'k') : ''}<span class="vraagbol">?</span></div><div class="bord"></div></div>
+      </div></div><div class="som">${n} = ${a} + ?</div>`;
+    const arm = v.querySelector('#arm'), rechts = v.querySelector('#rechts');
+    const kantel = r => { const d = Math.max(-12, Math.min(12, (r - n) * 3)); arm.style.transform = `rotate(${d}deg)`; arm.querySelectorAll('.inh').forEach(i => i.style.transform = `translateY(-100%) rotate(${-d}deg)`); };
+    kantel(a);
+    let bezig = false;
+    toetsen(v, i => {
+      if (bezig) return false;
+      const extra = i ? getalbeeld(i, 'k') : '';
+      rechts.innerHTML = (a ? getalbeeld(a, 'k') : '') + extra; kantel(a + i);
+      if (i === x) { api.goed(); return true; }
+      bezig = true; api.fout(a + i < n ? 'tewe' : 'teveel');
+      setTimeout(() => { bezig = false; rechts.innerHTML = (a ? getalbeeld(a, 'k') : '') + '<span class="vraagbol">?</span>'; kantel(a); }, 1300);
+      return false;
+    });
+    zeg('weeg');
+  }},
+
+  kiek: {naam: 'Kiekeboe', ico: '🎅', kleur: '#d63031', nieuw(v, api) {
+    const m = M(), n = rnd(3, m), h = nulKans() ? (kans(.5) ? 0 : n) : rnd(1, n - 1), z = n - h;
+    v.innerHTML = `<p class="opdr">Kijk goed! Er zijn <b>${n}</b> sneeuwballen.</p><div class="grootGetal">${n}</div><div class="kiek">${getalbeeld(n, 'g')}</div>`;
+    zeg('kiek1');
+    v.style.pointerEvents = 'none';
+    setTimeout(() => {
+      if (!v.isConnected || api.weg()) return;
+      v.style.pointerEvents = '';
+      v.innerHTML = `<p class="opdr">Hoeveel zitten er onder de muts?</p><div class="grootGetal">${n}</div>
+        <div class="kiek">${z ? getalbeeld(z, 'g') : ''}<div class="muts"><div class="drh"></div><div class="rand"></div><div class="bol"></div><b>?</b></div></div>`;
+      zeg('kiek2');
+      toetsen(v, i => { if (i === h) { v.querySelector('.muts b').textContent = h; api.goed(); return true; } api.fout(); return false; });
+    }, 2600);
+  }},
+
+  winkel: {naam: 'Winkeltje', ico: '🛍️', kleur: '#e67e22', nieuw(v, api) {
+    const m = M(), p = rnd(2, m), ding = schud(['🧸', '🚂', '🎈', '🪀', '🍭', '🧁', '🛷', '🧤', '⛸️', '🎨', '🪁', '🦖'])[0];
+    const munten = m >= 7 ? [1, 2, 5] : [1, 2];
+    v.innerHTML = `<div class="prijs"><span class="ding">${ding}</span><span class="label">${p} €</span></div>
+      <p class="opdr">Betaal ${p} euro.</p><div class="toog" id="toog"></div><div class="beurs" id="beurs"></div><button class="betaal" id="betaal">Betalen</button>`;
+    const toog = v.querySelector('#toog'), beurs = v.querySelector('#beurs');
+    const munt = w => el(`<button class="munt ${w === 2 ? 'twee' : w === 5 ? 'vijf' : ''}" data-w="${w}">${w} €</button>`);
+    munten.forEach(w => { const b = munt(w); b.onclick = () => { if (toog.children.length >= 10) return; const t = munt(w); t.onclick = () => t.remove(); toog.appendChild(t); toon([700], .05); }; beurs.appendChild(b); });
+    v.querySelector('#betaal').onclick = () => {
+      const som = [...toog.children].reduce((s, c) => s + +c.dataset.w, 0);
+      if (som === p) { api.goed(); return; }
+      toog.classList.remove('schud'); void toog.offsetWidth; toog.classList.add('schud'); api.fout(som < p ? 'tewe' : 'teveel');
+    };
+    zeg('winkel');
+  }},
+
+  ballon: {naam: 'Ballonnen', ico: '🎈', kleur: '#e84393', nieuw(v, api) {
+    const m = M(), d = kans(.6) ? m : rnd(Math.min(4, m), m);
+    const a = nulKans() ? 0 : rnd(1, d - 1);
+    let getallen = [a, d - a]; while (getallen.length < 6) getallen.push(rnd(1, d - 1));
+    getallen = schud(getallen);
+    v.innerHTML = `<p class="opdr">Knal 2 ballonnen die samen <b>${d}</b> zijn!</p><div class="doel">${d}</div><div class="lucht" id="lucht"></div>`;
+    const lucht = v.querySelector('#lucht'), kl = ['#e74c3c', '#3498db', '#27ae60', '#9b59b6', '#e67e22', '#e84393'];
+    let gekozen = null;
+    getallen.forEach((g, i) => {
+      const b = el(`<button class="ballon">${g}</button>`); b.style.background = kl[i];
+      b.style.left = `calc(${(i % 3) * 33 + 4}% + ${rnd(-4, 4)}px)`; b.style.top = (Math.floor(i / 3) * 150 + rnd(0, 30)) + 'px'; b.style.animationDelay = (-Math.random() * 3) + 's';
+      b.onclick = () => {
+        if (b === gekozen) { b.classList.remove('kies'); gekozen = null; return; }
+        if (!gekozen) { gekozen = b; b.classList.add('kies'); toon([600], .06); return; }
+        const g1 = +gekozen.textContent, eerste = gekozen; gekozen = null; eerste.classList.remove('kies');
+        if (g1 + g === d) { eerste.classList.add('knal'); b.classList.add('knal'); toon([900, 300], .08); api.goed(); }
+        else { [eerste, b].forEach(x => { x.classList.remove('schud'); void x.offsetWidth; x.classList.add('schud'); }); api.fout(); }
+      };
+      lucht.appendChild(b);
+    });
+    zeg('ballon', 'n' + d);
+  }},
+
+  rek: {naam: 'Rekenrek', ico: '🧮', kleur: '#c0392b', nieuw(v, api) {
+    const m = M(), schuif = kans(.55), t = nulKans() && !schuif ? 0 : rnd(1, m);
+    let links = schuif ? 0 : t;
+    v.innerHTML = `<p class="opdr">${schuif ? `Schuif <b>${t}</b> kralen naar links.` : 'Hoeveel kralen staan er links?'}</p>
+      ${schuif ? `<div class="grootGetal">${t}</div>` : ''}<div class="rek"><div class="kader"></div><div class="stang"></div></div>`;
+    const rek = v.querySelector('.rek'), kralen = [];
+    for (let i = 0; i < 10; i++) { const k = el(`<button class="kraal ${i < 5 ? 'r' : 'w'}"></button>`); rek.appendChild(k); kralen.push(k); }
+    const teken = () => kralen.forEach((k, i) => k.style.left = i < links ? (i * 9) + '%' : (100 - (10 - i) * 9) + '%');
+    teken();
+    if (schuif) {
+      kralen.forEach((k, i) => k.onclick = () => { links = i < links ? i : i + 1; teken(); toon([400 + links * 30], .05); });
+      const b = el('<button class="klaar">Klaar ✓</button>'); v.appendChild(b);
+      b.onclick = () => { if (links === t) api.goed(); else api.fout(links < t ? 'tewe' : 'teveel'); };
+      zeg('rekschuif', 'n' + t);
+    } else {
+      toetsen(v, i => { if (i === t) { api.goed(); return true; } api.fout(); return false; });
+      zeg('rektel');
+    }
+  }},
+
+  kroko: {naam: 'Krokodil', ico: '🐊', kleur: '#16a085', nieuw(v, api) {
+    const m = M(), a = nulKans() ? 0 : rnd(1, m); let b = kans(.2) ? a : rnd(1, m); if (b === a && kans(.5)) b = rnd(1, m);
+    const soort = rnd(0, 2), toonAls = (x, i) => soort === 0 || (soort === 2 && i === 1) ? `<span>${x}</span>` : getalbeeld(x, 'k');
+    v.innerHTML = `<p class="opdr">De krokodil eet het grootste!</p>
+      <div class="kroko"><button class="kaart" data-k="l">${toonAls(a, 0)}</button><div class="krok" id="krok">🐊</div><button class="kaart" data-k="r">${toonAls(b, 1)}</button></div>
+      <button class="isgelijk">is gelijk aan =</button>`;
+    const krok = v.querySelector('#krok');
+    const klaar = (tek, sp) => { krok.textContent = tek; krok.style.fontSize = '60px'; krok.style.fontWeight = '900'; if (sp) sp.classList.add('ok'); api.goed(); };
+    v.querySelectorAll('.kaart').forEach(k => k.onclick = () => {
+      const l = k.dataset.k === 'l';
+      if (a !== b && (l ? a > b : b > a)) klaar(l ? '>' : '<', k); else { k.classList.remove('schud'); void k.offsetWidth; k.classList.add('schud'); api.fout(); }
+    });
+    v.querySelector('.isgelijk').onclick = () => { if (a === b) klaar('='); else api.fout(); };
+    zeg('kroko');
+  }},
+
+  buur: {naam: 'Buurgetallen', ico: '🏘️', kleur: '#2980b9', nieuw(v, api) {
+    const m = M(), t = rnd(0, 2); let html, ant, zin;
+    if (t === 0) { const n = nulKans() ? 0 : rnd(1, m - 1); ant = n + 1; html = `<div class="rijtje"><span>${n}</span><span class="q">?</span></div>`; zin = 'buurna'; }
+    else if (t === 1) { const n = nulKans() ? 1 : rnd(2, m); ant = n - 1; html = `<div class="rijtje"><span class="q">?</span><span>${n}</span></div>`; zin = 'buurvoor'; }
+    else { const stap = m >= 8 && kans(.3) ? 2 : 1, terug = kans(.3), len = 4, max0 = m - stap * (len - 1);
+      let s = rnd(stap === 2 ? 0 : 1, Math.max(stap === 2 ? 0 : 1, max0)); let rij = [...Array(len)].map((_, i) => s + i * stap); if (terug) rij.reverse();
+      const gat = rnd(0, len - 1); ant = rij[gat]; html = `<div class="rijtje">${rij.map((x, i) => i === gat ? '<span class="q">?</span>' : `<span>${x}</span>`).join('')}</div>`; zin = 'buurrij'; }
+    v.innerHTML = `<p class="opdr">${{buurna: 'Welk getal komt net <b>na</b>?', buurvoor: 'Welk getal komt net <b>voor</b>?', buurrij: 'Welk getal ontbreekt?'}[zin]}</p>${html}`;
+    toetsen(v, i => { if (i === ant) { v.querySelector('.q').textContent = ant; api.goed(); return true; } api.fout(); return false; });
+    zeg(zin);
+  }},
+
+  memory: {naam: 'Memory', ico: '🃏', kleur: '#6c5ce7', aantal: 2, nieuw(v, api) {
+    const m = M(), soort = kans(.5) ? 'beeld' : 'som', paren = [];
+    const waarden = schud([...Array(m)].map((_, i) => i + 1)).slice(0, 4);
+    waarden.forEach(w => { if (soort === 'beeld') paren.push([`<b style="font-size:34px">${w}</b>`, getalbeeld(w, 'k')]);
+      else { const a = w > 1 ? rnd(1, w - 1) : (kans(.5) ? 0 : 1); paren.push([`<b style="font-size:34px">${w}</b>`, `<b style="font-size:20px">${a}+${w - a}</b>`]); } });
+    const kaarten = schud(paren.flatMap((p, i) => [{i, h: p[0]}, {i, h: p[1]}]));
+    v.innerHTML = `<p class="opdr">${soort === 'beeld' ? 'Zoek het getal bij het getalbeeld.' : 'Zoek de som bij de uitkomst.'}</p><div class="mem"></div>`;
+    const raster = v.querySelector('.mem'); let open = [], gevonden = 0, slot = false;
+    kaarten.forEach(k => { const b = el('<button class="mk">❄️</button>'); b.onclick = () => {
+      if (slot || b.classList.contains('open')) return;
+      b.classList.add('open'); b.innerHTML = k.h; open.push([b, k]); toon([650], .05);
+      if (open.length < 2) return;
+      const [[b1, k1], [b2, k2]] = open; open = [];
+      if (k1.i === k2.i) { gevonden++; toon([800, 1000], .08); setTimeout(() => { b1.classList.add('weg'); b2.classList.add('weg'); }, 500); if (gevonden === 4) api.goed(); }
+      else { slot = true; setTimeout(() => { [b1, b2].forEach(x => { x.classList.remove('open'); x.innerHTML = '❄️'; }); slot = false; }, 1100); }
+    }; raster.appendChild(b); });
+    zeg('memory');
+  }},
+
+  bord: {naam: 'Bordspel', ico: '🎲', kleur: '#9b59b6', aantal: 1, nieuw(v, api) {
+    const N = 12; let ik = 0, vos = 0;
+    v.innerHTML = `<p class="opdr">Race tegen de vos! 🐧 tegen 🦊</p><div class="bord" id="bord"></div><div id="actie" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;flex:1"></div>`;
+    const bord = v.querySelector('#bord'), actie = v.querySelector('#actie');
+    for (let i = 0; i <= N; i++) bord.appendChild(el(`<div class="vak ${i === N ? 'fin' : ''}">${i === 0 ? 'start' : i === N ? '🏁' : i}</div>`));
+    const teken = () => { bord.querySelectorAll('.pion').forEach(p => p.remove()); bord.children[Math.min(ik, N)].appendChild(el('<span class="pion ik">🐧</span>')); bord.children[Math.min(vos, N)].appendChild(el('<span class="pion vos">🦊</span>')); };
+    const steen = d => `<span class="dsteen">${[...Array(9)].map((_, i) => `<i class="${({1: [4], 2: [0, 8], 3: [0, 4, 8]})[d].includes(i) ? 'v' : ''}"></i>`).join('')}</span>`;
+    const beurt = () => {
+      actie.innerHTML = ''; const b = el('<button class="dobbel">🎲 Gooi!</button>'); actie.appendChild(b); zeg('bord');
+      b.onclick = () => {
+        const d = rnd(1, 3), q = willekeurigeVraag(); toon([500, 600], .05);
+        actie.innerHTML = `<div style="font-weight:800">Je gooide ${steen(d)}</div><div class="som">${q.html}</div>`; zeg('bordvraag');
+        toetsen(actie, i => { if (i !== q.ant) { api.fout(); return false; } zet(d); return true; });
+      };
+    };
+    const zet = async d => {
+          api.punt(); actie.style.pointerEvents = 'none';
+          for (let s = 0; s < d && ik < N; s++) { ik++; teken(); toon([600 + ik * 20], .06); await wacht(280); }
+          if (ik >= N) return einde(true);
+          await wacht(400); const dv = rnd(1, 2);
+          actie.innerHTML = `<div style="font-weight:800">De vos gooit ${steen(dv)}</div>`;
+          await wacht(700);
+          for (let s = 0; s < dv && vos < N; s++) { vos++; teken(); toon([300], .05); await wacht(300); }
+          if (vos >= N) return einde(false);
+          actie.style.pointerEvents = ''; beurt();
+    };
+    const einde = w => { actie.style.pointerEvents = ''; actie.innerHTML = `<div class="midden"><div style="font-size:70px">${w ? '🏆' : '🦊'}</div><h2>${w ? 'Gewonnen!' : 'Net niet!'}</h2></div>`;
+      zeg(w ? 'bordwin' : 'bordverlies'); setTimeout(() => api.goed(true), 2200); };
+    teken(); beurt();
+  }},
+
+  verhaal: {naam: 'Verhaaltjes', ico: '📖', kleur: '#d35400', nieuw(v, api) {
+    const m = M(); let lijst = VERHALEN.map((x, i) => ({...x, i})).filter(x => Math.max(x.a, x.op === '+' ? x.a + x.b : 0) <= m);
+    if (S.nul < 0.05) lijst = lijst.filter(x => !(x.op === '-' && x.a === x.b)) ;
+    if (!lijst.length) lijst = VERHALEN.map((x, i) => ({...x, i})).slice(0, 1);
+    api.st.vh = api.st.vh || []; let keuze = lijst.filter(x => !api.st.vh.includes(x.i)); if (!keuze.length) { api.st.vh = []; keuze = lijst; }
+    const h = keuze[rnd(0, keuze.length - 1)]; api.st.vh.push(h.i);
+    const ant = h.op === '+' ? h.a + h.b : h.a - h.b;
+    v.innerHTML = `<div class="verhaalIco">${h.ico}</div><p class="verhaalTekst">${h.t.replace(/(\d+)/g, '<b>$1</b>')}</p>`;
+    toetsen(v, i => { if (i === ant) { v.querySelector('.verhaalTekst').insertAdjacentHTML('afterend', `<div class="som">${h.a} ${h.op === '+' ? '+' : '−'} ${h.b} = ${ant}</div>`); api.goed(); return true; } api.fout(); return false; }, 0, Math.max(m, ant));
+    zeg('verhaal' + h.i);
+  }},
+};
+const VOLGORDE = Object.keys(SPELLEN);
+
+/* ================= rondes (de tocht naar een kerstdier) ================= */
+// Een ronde = Julien's vaste reeks oefeningen.
+const RONDE = ['huis', 'sommen', 'raster', 'sommen', 'familie'];
+function maakTocht() {
+  S.tocht = {rondes: [...Array(S.rondes)].map(() => [...RONDE]), r: 0, s: 0, o: 0, f: 0, sterren: []}; bewaar();
+}
+let huidig = null; // {key, o, f, los}
+function aantalVan(key) { return SPELLEN[key].aantal || S.opg; }
+
+function startTocht() {
+  if (!S.tocht || !S.tocht.rondes || S.tocht.r >= S.tocht.rondes.length) maakTocht();
+  const t = S.tocht; const key = t.rondes[t.r][t.s];
+  huidig = {key, o: t.o, f: t.f, los: false, st: {}};
+  if (t.o > 0) zeg('verder');
+  toonSpel();
+}
+function startLos(key) { huidig = {key, o: 0, f: 0, los: true, st: {}}; toonSpel(); }
+function toonSpel() { ga('spel'); $('#spelNaam').textContent = SPELLEN[huidig.key].ico + ' ' + SPELLEN[huidig.key].naam; opgave(); }
+
+let opgaveNr = 0;
+function opgave() {
+  const nr = ++opgaveNr, key = huidig.key, n = aantalVan(key), v = $('#veld');
+  $('#voortgang').innerHTML = [...Array(n)].map((_, i) => `<i class="${i < huidig.o ? 'v' : ''}"></i>`).join('');
+  $('#wie').textContent = huidig.los ? 'Vrij spelen' : `Ronde ${S.tocht.r + 1} van ${S.tocht.rondes.length} · spelletje ${S.tocht.s + 1} van ${S.tocht.rondes[S.tocht.r].length}`;
+  v.innerHTML = ''; v.style.pointerEvents = '';
+  let klaar = false;
+  const api = {
+    st: huidig.st,
+    weg: () => nr !== opgaveNr,
+    goed(stil) {
+      if (klaar || nr !== opgaveNr) return; klaar = true; v.style.pointerEvents = 'none';
+      toon([660, 880, 1100]); if (!stil) zeg(LOF[rnd(0, LOF.length - 1)]);
+      huidig.o++; if (!huidig.los) { S.tocht.o = huidig.o; S.tocht.f = huidig.f; bewaar(); }
+      $('#voortgang').children[huidig.o - 1]?.classList.add('v');
+      setTimeout(() => { if (nr !== opgaveNr) return; if (huidig.o >= n) spelKlaar(); else opgave(); }, 1300);
+    },
+    fout(zin) { if (klaar || nr !== opgaveNr) return; toon([300, 220], .16); huidig.f++; if (!huidig.los) { S.tocht.f = huidig.f; bewaar(); } zeg(zin || 'nogeens'); },
+    punt() { toon([660, 880], .08); zeg(LOF[rnd(0, LOF.length - 1)]); },
+  };
+  SPELLEN[key].nieuw(v, api);
+}
+$('#herhaal').onclick = () => { const l = laatste; zeg(...l); };
+$('#stopSpel').onclick = () => { opgaveNr++; stilte(); ga('home'); };
+
+function sterrenVoor(f, n) { return f === 0 ? 3 : f <= Math.max(2, Math.ceil(n / 2)) ? 2 : 1; }
+function spelKlaar() {
+  opgaveNr++;
+  const st = sterrenVoor(huidig.f, aantalVan(huidig.key)), sp = SPELLEN[huidig.key];
+  if (huidig.los) {
+    tussen(`<div class="sterrenRij">${'⭐'.repeat(st)}</div><h2>${sp.naam} is klaar!</h2>
+      <button class="groteKnop" id="tA">🔁 Nog eens</button><button class="groteKnop" style="background:#4a90e2;box-shadow:0 5px 0 #2f6db4" id="tB">🏠 Naar het begin</button>`);
+    feest(); zeg('spelklaar');
+    $('#tA').onclick = () => startLos(huidig.key); $('#tB').onclick = () => ga('home'); return;
+  }
+  const t = S.tocht; t.sterren[t.r] = (t.sterren[t.r] || 0) + st; t.s++; t.o = 0; t.f = 0;
+  if (t.s >= t.rondes[t.r].length) {
+    t.r++; t.s = 0; bewaar();
+    if (t.r >= t.rondes.length) return dierVerdiend();
+    tussen(`<div style="font-size:90px;animation:pop .5s">🏅</div><h2>Ronde ${t.r} is klaar!</h2><p>Nog ${t.rondes.length - t.r} ${t.rondes.length - t.r === 1 ? 'ronde' : 'rondes'}, dan krijg je een kerstdier.</p>
+      <button class="groteKnop" id="tA">▶ Volgende ronde</button><button class="groteKnop" style="background:#4a90e2;box-shadow:0 5px 0 #2f6db4" id="tB">🏠 Even stoppen</button>`);
+    feest(); zeg('rondeklaar');
+  } else {
+    bewaar(); const vk = SPELLEN[t.rondes[t.r][t.s]];
+    tussen(`<div class="sterrenRij">${'⭐'.repeat(st)}</div><h2>Goed gedaan!</h2><p>Volgend spelletje: <b>${vk.ico} ${vk.naam}</b></p>
+      <button class="groteKnop" id="tA">▶ Verder</button><button class="groteKnop" style="background:#4a90e2;box-shadow:0 5px 0 #2f6db4" id="tB">🏠 Even stoppen</button>`);
+    toon([523, 659, 784], .14); zeg('spelklaar');
+  }
+  $('#tA').onclick = startTocht; $('#tB').onclick = () => ga('home');
+}
+function dierToon(i, groot) { const d = DIEREN[i % DIEREN.length]; return d.img ? `<img src="${d.img}" alt="${d.naam}">` : d.emoji; }
+function dierVerdiend() {
+  const nr = S.dieren; S.dieren++; S.tocht = null; bewaar();
+  tussen(`<h2>Alle rondes zijn klaar!</h2><button class="cadeau" id="cad">🎁</button><p>Tik op het cadeau!</p>`);
+  feest(); zeg('tikcadeau');
+  $('#cad').onclick = () => {
+    const d = DIEREN[nr % DIEREN.length];
+    tussen(`<h2>Nieuw kerstdier!</h2><div class="dierGroot ${d.img ? 'img' : ''}">${dierToon(nr)}</div><h2>${d.naam}</h2>
+      <button class="groteKnop" id="tA">🐾 Naar mijn kerstdieren</button><button class="groteKnop" style="background:#4a90e2;box-shadow:0 5px 0 #2f6db4" id="tB">🏠 Naar het begin</button>`);
+    feest(); zeg('dier');
+    $('#tA').onclick = () => { toonVerz(); ga('verzameling'); }; $('#tB').onclick = () => ga('home');
+  };
+}
+function tussen(html) { $('#tussenInh').innerHTML = html; ga('tussen'); }
+
+/* ================= schermen ================= */
+function ga(id) { document.querySelectorAll('.scherm').forEach(s => s.classList.toggle('actief', s.id === id)); window.scrollTo(0, 0); if (id === 'home') toonHome(); if (id === 'instellingen') toonInst(); }
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => ga('home'));
+
+function toonTot() {
+  const t = $('#tot'); t.querySelectorAll('button').forEach(b => b.remove());
+  [5, 6, 7, 8, 9, 10].forEach(n => { const b = el(`<button class="${n === S.max ? 'aan' : ''}" aria-label="Rekenen tot ${n}">${n}</button>`);
+    b.onclick = () => { S.max = n; bewaar(); toonTot(); toon([500 + n * 30], .06); }; t.appendChild(b); });
+}
+function toonHome() {
+  toonTot();
+  $('#groet').textContent = S.naam ? `Dag ${S.naam}!` : 'Rekenspellen';
+  if (!S.tocht) maakTocht();
+  const t = S.tocht, R = $('#rondes'); R.innerHTML = '';
+  t.rondes.forEach((r, i) => {
+    const st = i < t.r ? 'af' : i === t.r ? 'nu' : '';
+    R.appendChild(el(`<div class="rnd ${st}"><small>Ronde ${i + 1}</small><span class="bolletjes">${r.map((k, j) => `<i class="${i < t.r || (i === t.r && j < t.s) ? 'v' : ''}"></i>`).join('')}</span></div>`));
+    R.appendChild(el('<span class="pijl">›</span>'));
+  });
+  R.appendChild(el(`<div class="doelDier"><span class="vr">🎁</span>dier ${S.dieren + 1}</div>`));
+  const k = t.rondes[t.r][t.s], bezig = t.r > 0 || t.s > 0 || t.o > 0;
+  $('#speel').firstChild.textContent = bezig ? '▶ Verder spelen' : '▶ Start';
+  $('#speelSub').textContent = `${SPELLEN[k].ico} ${SPELLEN[k].naam}` + (t.o ? ` · oefening ${t.o + 1}` : '');
+  $('#verzRij').textContent = S.dieren ? [...Array(Math.min(S.dieren, 8))].map((_, i) => DIEREN[(S.dieren - 1 - i) % DIEREN.length].emoji).join('') : '🔒';
+  $('#verzTel').textContent = S.dieren;
+  const menu = $('#menu'); menu.innerHTML = '';
+  const tegel = k => { const s = SPELLEN[k], b = el(`<button class="tegel" style="background:${s.kleur}"><span class="ico">${s.ico}</span>${s.naam}</button>`); b.onclick = () => startLos(k); menu.appendChild(b); };
+  const eigen = [...new Set(RONDE)]; eigen.forEach(tegel);
+  menu.appendChild(el('<div class="kop" style="grid-column:1/-1;margin-top:10px">Extra spelletjes</div>'));
+  VOLGORDE.filter(k => !eigen.includes(k)).forEach(tegel);
+}
+$('#speel').onclick = () => { if (!S.tocht || (S.tocht.r === 0 && S.tocht.s === 0 && S.tocht.o === 0)) zeg('welkom'); startTocht(); };
+$('#naarVerz').onclick = () => { toonVerz(); ga('verzameling'); };
+$('#naarInst').onclick = () => ga('instellingen');
+
+function toonVerz() {
+  const v = $('#verz'); v.innerHTML = '';
+  const n = Math.max(DIEREN.length, S.dieren + 3);
+  for (let i = 0; i < n; i++) {
+    if (i < S.dieren) { const d = DIEREN[i % DIEREN.length]; v.appendChild(el(`<div class="cel ${d.img ? 'img' : ''}">${dierToon(i)}<small>${d.naam}</small></div>`)); }
+    else v.appendChild(el(`<div class="cel dicht">${i === S.dieren ? '🎁' : '❓'}</div>`));
+  }
+}
+
+function seg(id, waarden, sleutel, label = x => x) {
+  const s = $(id); s.innerHTML = '';
+  waarden.forEach(w => { const b = el(`<button class="${S[sleutel] === w ? 'aan' : ''}">${label(w)}</button>`); b.onclick = () => { S[sleutel] = w; bewaar(); toonInst(); }; s.appendChild(b); });
+}
+function schakel(btn, sleutel, na) { btn.classList.toggle('aan', !!S[sleutel]); btn.onclick = () => { S[sleutel] = !S[sleutel]; bewaar(); toonInst(); na && na(); }; }
+function toonInst() {
+  schakel($('#tStem'), 'stem', () => S.stem && zeg('lof2'));
+  schakel($('#tGeluid'), 'geluid');
+  $('#stemInfo').textContent = 'De stem gebruikt opgenomen zinnetjes.' + (iosStem ? ` Reservestem van de iPhone: ${iosStem.name}.` : '');
+  seg('#sNul', [0, .05, .1, .2], 'nul', w => ({0: 'nooit', .05: 'zelden', .1: 'soms', .2: 'vaker'})[w]);
+  seg('#sOpg', [3, 4, 5, 6, 8], 'opg');
+  $('#naamKnop').textContent = S.naam ? `Naam: ${S.naam}` : 'Naam ingeven';
+}
+$('#naamKnop').onclick = () => { const n = prompt('Hoe heet je?', S.naam || ''); if (n !== null) { S.naam = n.trim().slice(0, 20); bewaar(); toonInst(); } };
+$('#nieuweTocht').onclick = () => { if (confirm('De huidige rondes opnieuw beginnen?')) { maakTocht(); ga('home'); } };
+$('#allesWeg').onclick = () => { if (confirm('Alles wissen, ook de kerstdieren?')) { localStorage.removeItem('rekenspellen'); location.reload(); } };
+
+toonHome();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

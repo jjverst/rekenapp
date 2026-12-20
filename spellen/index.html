@@ -74,6 +74,17 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .tegel .lint{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);color:#1e9e5a;font-size:12px;font-weight:900;padding:3px 0;border-radius:0 0 16px 16px}
 .tegel.gedaan{box-shadow:0 0 0 3px #f5b700,0 4px 0 rgba(0,0,0,.2)}
 .tegel{position:relative}.tegel.gedaan{padding-bottom:24px}
+.spelRaster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.sp{border-radius:16px;background:#f1f1f1;border:3px dashed #c9c9c9;display:flex;flex-direction:column;align-items:center;padding:10px 2px 8px;position:relative;color:var(--ink);box-shadow:0 3px 0 #ddd}
+.sp:active{transform:translateY(2px);box-shadow:none}
+.sp .ico{font-size:30px;line-height:1.1}
+.sp em{font-style:normal;font-size:12px;font-weight:800;margin-top:4px;white-space:nowrap;opacity:.75}
+.sp.ok{background:#1e9e5a;border:3px solid #1e9e5a;color:#fff;box-shadow:0 3px 0 #157a45}.sp.ok em{opacity:1}
+.sp.ok::after{content:"✓";position:absolute;top:-9px;right:-7px;width:26px;height:26px;border-radius:50%;background:#f5b700;color:#3b2a00;font-size:16px;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
+.sp.nu{background:#fff7d6;border:3px solid var(--goud);animation:puls 1.2s infinite;box-shadow:0 3px 0 #d9a400}
+.sp .tik{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);background:var(--goud);color:#3b2a00;font-size:11px;font-weight:900;border-radius:8px;padding:1px 7px}
+@keyframes puls{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.taakHint{text-align:center;margin:14px 0 0;font-weight:700;font-size:14px;opacity:.7}
 /* spel */
 .voortgang{display:flex;gap:5px;justify-content:center;margin:2px 0 6px}
 .voortgang i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25)}
@@ -212,10 +223,8 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
     <button class="rond" id="naarInst" aria-label="Instellingen">⚙️</button>
   </div>
   <div class="titel"><h2 id="groet">Rekenspellen</h2><p id="sub">Speel alle spelletjes en verdien een kerstdier!</p></div>
-  <button class="taak" id="taak"></button>
+  <div class="taak" id="taak"></div>
   <button class="verzKnop" id="naarVerz"><span>Mijn kerstdieren</span><span class="rij" id="verzRij"></span><span id="verzTel"></span></button>
-  <div class="kop">De spelletjes</div>
-  <div class="menu" id="menu"></div>
 </section>
 
 <!-- SPEL -->
@@ -259,7 +268,6 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
   </div>
   <div class="inst"><h3>Hoe vaak een getal 0?</h3><p>Oefeningen met 0 (zoals 7 = 7 + 0) komen af en toe voor.</p><div class="seg" id="sNul"></div></div>
   <div class="inst"><h3>Oefeningen per spelletje</h3><div class="seg" id="sOpg"></div></div>
-  <div class="inst"><h3>Hoe vaak alle spelletjes spelen voor een kerstdier?</h3><div class="seg" id="sRondes"></div></div>
   <div class="inst"><h3>Opnieuw beginnen</h3><p>Begint opnieuw bij spelletje 1 (de kerstdieren blijven).</p><div class="seg"><button id="nieuweTocht">Opnieuw beginnen</button><button id="allesWeg" class="rood">Alles wissen</button></div></div>
 </section>
 
@@ -581,6 +589,7 @@ if (!S.v2) { S.v2 = 1; S.rondes = 1;
   }
   bewaar();
 }
+S.rondes = 1; // één ronde (alle spelletjes) = een kerstdier
 if (!S.tocht || !Array.isArray(S.tocht.gedaan)) maakTocht();
 let huidig = null; // {key, pos, o, f, los}
 function aantalVan(key) { return SPELLEN[key].aantal || S.opg; }
@@ -686,18 +695,16 @@ function toonHome() {
   toonTot();
   $('#groet').textContent = S.naam ? `Dag ${S.naam}!` : 'Rekenspellen';
   const t = S.tocht, gedaan = t.gedaan.length, over = RONDE.length - gedaan, vp = volgendePos();
+  const kortNaam = i => ({huis: 'Huisje', sommen: 'Sommen', raster: 'Samen', familie: 'Familie', tba: 'Verhaal', huis3: 'Huisje 3', race: 'Race'})[RONDE[i]] || SPELLEN[RONDE[i]].naam;
   $('#taak').innerHTML = `<div class="taakKop"><span class="cad">🎁</span><span style="flex:1"><b>${gedaan === 0 ? `Speel alle ${RONDE.length} spelletjes` : over === 1 ? 'Nog 1 spelletje!' : `Al ${gedaan} van de ${RONDE.length} gedaan`}</b>
       <small>${S.rondes > 1 ? `Ronde ${t.r + 1} van ${S.rondes}. ` : ''}${over === 1 ? 'Dan krijg je een nieuw kerstdier!' : `Alle ${RONDE.length} klaar = een nieuw kerstdier!`}</small>
-      <span class="balk8"><span style="width:${gedaan / RONDE.length * 100}%"></span></span></span></div>${RONDEBOL()}
-    <span class="groteKnop">${gedaan || (t.bezig && t.bezig.o) ? '▶ Verder' : '▶ Start'}: ${SPELLEN[RONDE[vp]].ico} ${naamPos(vp)}<small>${t.bezig && t.bezig.i === vp && t.bezig.o ? `verder bij oefening ${t.bezig.o + 1}` : 'tik hier om te spelen'}</small></span>`;
+      <span class="balk8"><span style="width:${gedaan / RONDE.length * 100}%"></span></span></span></div>
+    <div class="spelRaster">${RONDE.map((k, i) => `<button class="sp ${t.gedaan.includes(i) ? 'ok' : i === vp ? 'nu' : ''}" data-i="${i}"><span class="ico">${SPELLEN[k].ico}</span><em>${kortNaam(i)}</em>${i === vp ? '<span class="tik">tik!</span>' : ''}</button>`).join('')}</div>
+    <p class="taakHint">👆 Tik op een spelletje om te spelen</p>`;
+  $('#taak').querySelectorAll('.sp').forEach(b => b.onclick = () => { if (!gedaan && !t.bezig) zeg('welkom'); startPos(+b.dataset.i); });
   $('#verzRij').textContent = S.dieren ? [...Array(Math.min(S.dieren, 8))].map((_, i) => DIEREN[(S.dieren - 1 - i) % DIEREN.length].emoji).join('') : '🔒';
   $('#verzTel').textContent = S.dieren;
-  const menu = $('#menu'); menu.innerHTML = '';
-  RONDE.forEach((k, i) => { const s = SPELLEN[k], ok = t.gedaan.includes(i);
-    const b = el(`<button class="tegel ${ok ? 'gedaan' : ''}" style="background:${s.kleur}"><span class="nr">${i + 1}</span><span class="ico">${s.ico}</span>${naamPos(i)}${ok ? '<span class="vink">✓</span><span class="lint">✓ Gedaan!</span>' : ''}</button>`);
-    b.onclick = () => { if (!gedaan && !t.bezig) zeg('welkom'); startPos(i); }; menu.appendChild(b); });
 }
-$('#taak').onclick = () => { if (!S.tocht.gedaan.length && !S.tocht.bezig) zeg('welkom'); startTocht(); };
 $('#naarVerz').onclick = () => { toonVerz(); ga('verzameling'); };
 $('#naarInst').onclick = () => ga('instellingen');
 
@@ -721,7 +728,6 @@ function toonInst() {
   $('#stemInfo').textContent = 'De stem is een Vlaamse Google-stem (opgenomen zinnetjes).' + (iosStem ? ` Reservestem van de iPhone: ${iosStem.name}.` : '');
   seg('#sNul', [0, .05, .1, .2], 'nul', w => ({0: 'nooit', .05: 'zelden', .1: 'soms', .2: 'vaker'})[w]);
   seg('#sOpg', [3, 4, 5, 6, 8], 'opg');
-  seg('#sRondes', [1, 2, 3], 'rondes', w => w === 1 ? '1 keer' : w + ' keer');
   $('#naamKnop').textContent = S.naam ? `Naam: ${S.naam}` : 'Naam ingeven';
 }
 $('#naamKnop').onclick = () => { const n = prompt('Hoe heet je?', S.naam || ''); if (n !== null) { S.naam = n.trim().slice(0, 20); bewaar(); toonInst(); } };

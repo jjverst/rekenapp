@@ -12,7 +12,7 @@ De app werkt daarna schermvullend en ook offline.
 Alles staat in gewone bestanden (index.html, prenten.js); er is geen build-stap.
 
 ## Rekenspellen (tweede app, map `spellen/`)
-Aparte app op https://jjverst.github.io/rekenapp/spellen/ met 11 spelletjes (kikkersprong, weegschaal, kiekeboe,
-winkeltje, ballonnen, rekenrek, krokodil, buurgetallen, memory, bordspel, verhaaltjessommen).
-Rondes spelen levert kerstdieren op (`spellen/dieren.js`). De stem staat als mp3 in `spellen/stem/`,
-gemaakt uit `spellen/zinnen.js` met `spellen/tools/maak-stem.py`.
+Aparte app op https://jjverst.github.io/rekenapp/spellen/. Een ronde: splitshuisjes, sommen, samen maken (foto),
+sommen, rekenfamilie, verhaal T-B-A, splitshuis met 3, race tegen de klok. Rondes spelen levert kerstdieren op
+(`spellen/dieren.js`). Statistieken via ⚙️. De stem staat als mp3 in `spellen/stem/`, gemaakt uit `spellen/zinnen.js`
+met `spellen/tools/maak-stem.py`.

@@ -82,3 +82,8 @@ Object.assign(ZIN, {
   tbaA: 'Vul het antwoord in.',
 });
 ZIN.huis3 = 'Splits het getal op het dak in drie stukjes. Welk getal ontbreekt?';
+Object.assign(ZIN, {
+  race: 'Hoeveel sommen kan jij oplossen in één minuut? Tik op start!',
+  record: 'Wauw, een nieuw record!',
+  raceklaar: 'De tijd is om. Goed gewerkt!',
+});

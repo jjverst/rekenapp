@@ -135,6 +135,23 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .bew .vakje.op{width:46px}
 .toetsen button.opk{background:#ffe9a8}
 .bewKlaar{font-size:26px;font-weight:900;color:#1e9e5a}
+.raceKop{display:flex;gap:18px;font-size:22px;font-weight:800}
+#tijd{display:inline-block;min-width:30px}
+/* statistieken */
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.kpi div{background:#eef1fb;border-radius:14px;padding:8px 4px}.kpi b{display:block;font-size:24px}.kpi small{font-size:12px;opacity:.7}
+.grafiek{display:flex;align-items:flex-end;gap:3px;height:130px;padding-top:16px}
+.grafiek .dg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;font-weight:700}
+.grafiek .bar{width:100%;background:#4a90e2;border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.grafiek .bar.f{background:#ff6b6b}
+.grafiek .dg span{opacity:.6;margin-top:2px}
+.leg{display:flex;gap:12px;font-size:12px;margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.tabel{width:100%;border-collapse:collapse;font-size:14px}.tabel td{padding:6px 4px;border-bottom:1px solid #eee}.tabel td:not(:first-child){text-align:right;white-space:nowrap}
+.pil{display:inline-block;min-width:44px;text-align:center;border-radius:10px;padding:2px 6px;font-weight:800;color:#fff}
+.groen{background:#2ecc71}.oranje{background:#f39c12}.roodp{background:#e74c3c}.grijs{background:#c9d0ea;color:#556}
+.splits{display:flex;flex-direction:column;gap:5px}.splits div{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.splits b{width:28px}
+.splits span{font-size:12px;font-weight:800;padding:3px 5px;border-radius:7px;color:#fff}
+.lijst{margin:0;padding-left:18px;font-size:15px}.lijst li{margin:3px 0}
 /* kikker */
 .lijn{position:relative;width:100%;display:flex;justify-content:space-between;padding-top:46px;margin-top:10px}
 .lijn::before{content:"";position:absolute;left:4px;right:4px;bottom:20px;height:6px;background:#7fb3e6;border-radius:3px}
@@ -296,9 +313,16 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
   <div class="verz" id="verz"></div>
 </section>
 
+<!-- STATISTIEKEN -->
+<section class="scherm" id="stats">
+  <div class="balk"><button class="rond" id="statsTerug" aria-label="Terug">⬅️</button><h1>Statistieken</h1><span style="width:46px"></span></div>
+  <div id="statsInh"></div>
+</section>
+
 <!-- INSTELLINGEN -->
 <section class="scherm" id="instellingen">
   <div class="balk"><button class="rond" data-home aria-label="Terug">🏠</button><h1>Instellingen</h1><span style="width:46px"></span></div>
+  <div class="inst"><h3>Hoe gaat het?</h3><p>Tijd, fouten en welke sommen nog moeilijk zijn.</p><div class="seg"><button id="naarStats" class="aan">📊 Statistieken</button></div></div>
   <div class="inst"><h3>Naam</h3><div class="seg"><button id="naamKnop">Naam ingeven</button></div></div>
   <div class="inst"><h3>Geluid</h3>
     <div class="schakel">Stem leest voor <button id="tStem"></button></div>
@@ -321,8 +345,9 @@ const kans = p => Math.random() < p;
 const schud = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 
-const S = {max: 10, stem: true, geluid: true, nul: 0.1, opg: 6, rondes: 3, dieren: 0, tocht: null, naam: ''};
+const S = {max: 10, stem: true, geluid: true, nul: 0.1, opg: 6, rondes: 3, dieren: 0, log: [], feit: {}, records: {}, tocht: null, naam: ''};
 try { Object.assign(S, JSON.parse(localStorage.getItem('rekenspellen') || '{}')); } catch (e) {}
+const vandaag = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const bewaar = () => { try { localStorage.setItem('rekenspellen', JSON.stringify(S)); } catch (e) {} };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 const M = () => S.max;
@@ -395,6 +420,36 @@ function el(html) { const d = document.createElement('div'); d.innerHTML = html.
 /* Elk spel: nieuw(veld, api) toont één opgave. api.goed() bij juist, api.fout() bij fout (opnieuw proberen). */
 const FOTOS = ['hond-en-kat','kat-haard','puppy-cadeau','puppy-boom','kat-cadeau','puppy','pinguin','kerstman','vrolijke-kerstboom','kerstvos','hond-sjaal','kerstvriendjes'].map(f => '../img/' + f + '.jpg');
 const SPELLEN = {
+  race: {naam: 'Race tegen de klok', ico: '⏱️', kleur: '#e17055', aantal: 1, nieuw(v, api) {
+    const m = M(), DUUR = 60; S.records = S.records || {}; const rec = S.records[m] || 0;
+    v.innerHTML = `<p class="opdr">Zoveel mogelijk sommen in 1 minuut!</p>
+      <div class="raceKop"><span>⏱️ <b id="tijd">${DUUR}</b></span><span>✅ <b id="score">0</b></span><span>🏆 ${rec}</span></div>
+      <button class="groteKnop" id="go" style="margin-top:30px">▶ Start de klok</button>`;
+    zeg('race');
+    v.querySelector('#go').onclick = () => {
+      let score = 0, einde = Date.now() + DUUR * 1000, som;
+      const vraagVeld = el('<div class="som grootSom"></div>'); v.querySelector('#go').replaceWith(vraagVeld);
+      const nieuw = () => { const plus = kans(.5); som = plus ? plusSom() : minSom(); api.vraag(`${som.a} ${plus ? '+' : '−'} ${som.b}`); som.t = `${som.a} ${plus ? '+' : '−'} ${som.b} = <span class="gat">?</span>`; vraagVeld.innerHTML = som.t; };
+      nieuw();
+      const pad = toetsen(v, x => {
+        if (x !== som.c) { api.mis(); toon([300, 220], .1); return false; }
+        score++; v.querySelector('#score').textContent = score; toon([700 + Math.min(score, 30) * 15], .06);
+        setTimeout(() => pad.querySelectorAll('button.ok').forEach(b => b.classList.remove('ok')), 150); nieuw(); return true;
+      });
+      const tik = setInterval(() => {
+        if (api.weg() || !v.isConnected) return clearInterval(tik);
+        const rest = Math.max(0, Math.ceil((einde - Date.now()) / 1000)); v.querySelector('#tijd').textContent = rest;
+        if (rest > 0) return;
+        clearInterval(tik); pad.remove(); api.vergeet();
+        const nieuwRecord = score > rec; if (nieuwRecord) { S.records[m] = score; bewaar(); }
+        vraagVeld.outerHTML = `<div class="midden"><div style="font-size:64px">${nieuwRecord ? '🏆' : '⏱️'}</div><h2>${score} ${score === 1 ? 'som' : 'sommen'}!</h2>
+          <p>${nieuwRecord ? (rec ? `Nieuw record! Vorige keer: ${rec}.` : 'Dat is je eerste record!') : `Je record is ${rec}. Volgende keer verbeter je het!`}</p></div>`;
+        if (nieuwRecord) feest(); zeg(nieuwRecord ? 'record' : 'raceklaar');
+        setTimeout(() => api.goed(true), 3500);
+      }, 250);
+    };
+  }},
+
   huis3: {naam: 'Splitshuis met 3', ico: '🏘️', kleur: '#c0392b', aantal: 3, nieuw(v, api) {
     const m = M(), n = rnd(Math.min(4, m), m), nul = S.nul > 0;
     // alle manieren om n in 3 delen te splitsen (zonder 0, of met 0 als dat aan staat)
@@ -404,7 +459,7 @@ const SPELLEN = {
     const vloeren = rijen.map(r => ({r, gat: rnd(0, 2)}));
     v.innerHTML = `<p class="opdr">Splits ${n} in 3 delen. Welk getal ontbreekt?</p>
       <div class="huis huis3"><div class="dak"><span>${n}</span></div>${vloeren.map(f => `<div class="vloer">${f.r.map((x, j) => `<span class="${j === f.gat ? 'q' : ''}">${j === f.gat ? '?' : x}</span>`).join('')}</div>`).join('')}</div>`;
-    let i = 0; const zetActief = () => v.querySelectorAll('.vloer').forEach((x, j) => x.classList.toggle('actief', j === i)); zetActief();
+    let i = 0; const zetActief = () => { v.querySelectorAll('.vloer').forEach((x, j) => x.classList.toggle('actief', j === i)); if (vloeren[i]) api.vraag(`${n} = ${[...vloeren[i].r].sort((p, q) => p - q).join(' + ')}`); }; zetActief();
     toetsen(v, x => {
       const f = vloeren[i], juist = f.r[f.gat];
       if (x !== juist) { api.fout(); return false; }
@@ -422,7 +477,7 @@ const SPELLEN = {
     const nr = keuze[rnd(0, keuze.length - 1)], h = TBA[nr]; api.st.tba.push(nr);
     const plus = h.op === '+', s = plus ? (() => { const c = rnd(3, m), a = rnd(1, c - 1); return {a, b: c - a, c}; })()
                                        : (() => { const a = rnd(3, m), b = nulKans() ? a : rnd(1, a - 1); return {a, b, c: a - b}; })();
-    const tekst = h.t.replace('{a}', s.a).replace('{b}', s.b);
+    const tekst = h.t.replace('{a}', s.a).replace('{b}', s.b); api.vraag(`verhaal ${s.a} ${plus ? '+' : '−'} ${s.b}`);
     // Tekening: bolletjes in groepjes van 4. Eraf = doorstreept, erbij = ingekleurd.
     const tek = (wit, ander) => { const n = wit + ander, gr = []; for (let i = 0; i < n; i += 4) gr.push([...Array(Math.min(4, n - i))].map((_, j) => i + j));
       return gr.map(g => `<span class="tg">${g.map(i => `<i class="${i >= wit ? (plus ? 'erbij' : 'weg') : ''}"></i>`).join('')}</span>`).join(''); };
@@ -482,7 +537,7 @@ const SPELLEN = {
     v.innerHTML = `<p class="opdr">Splits ${n}. Vul het huisje aan.</p>
       <div class="huis"><div class="dak"><span>${n}</span></div>${vloeren.map((f, i) => `<div class="vloer" data-i="${i}">
         <span class="${f.gat === 0 ? 'q' : ''}">${f.gat === 0 ? '?' : f.a}</span><span class="${f.gat === 1 ? 'q' : ''}">${f.gat === 1 ? '?' : f.b}</span></div>`).join('')}</div>`;
-    let i = 0; const zetActief = () => v.querySelectorAll('.vloer').forEach((x, j) => x.classList.toggle('actief', j === i));
+    let i = 0; const zetActief = () => { v.querySelectorAll('.vloer').forEach((x, j) => x.classList.toggle('actief', j === i)); if (vloeren[i]) api.vraag(`${n} = ${Math.min(vloeren[i].a, vloeren[i].b)} + ${Math.max(vloeren[i].a, vloeren[i].b)}`); };
     zetActief();
     toetsen(v, x => {
       const f = vloeren[i], juist = f.gat === 0 ? f.a : f.b;
@@ -496,7 +551,7 @@ const SPELLEN = {
   }},
 
   sommen: {naam: 'Sommen', ico: '➕', kleur: '#3498db', nieuw(v, api) {
-    const plus = kans(.5), s = plus ? plusSom() : minSom();
+    const plus = kans(.5), s = plus ? plusSom() : minSom(); api.vraag(`${s.a} ${plus ? '+' : '−'} ${s.b}`);
     v.innerHTML = `<p class="opdr">Reken uit.</p><div class="som grootSom">${s.a} ${plus ? '+' : '−'} ${s.b} = <span class="gat">?</span></div>`;
     toetsen(v, x => { if (x === s.c) { const g = v.querySelector('.gat'); g.textContent = x; g.classList.add('ok'); api.goed(); return true; } api.fout(); return false; });
     zeg('sommen');
@@ -527,9 +582,9 @@ const SPELLEN = {
       else if (opLijn(sel, i)) sel.push(i); else sel = [i];
       vakken.forEach((x, j) => x.classList.toggle('kies', sel.includes(j)));
       const s = teller(); toon([500 + s * 30], .05);
-      if (s === d) { sel.forEach(j => { vakken[j].classList.remove('kies'); vakken[j].classList.add('weg'); }); weg += sel.length; sel = []; teller(); api.punt();
-        if (vakken.every(x => x.classList.contains('weg')) ) { v.querySelector('.opdr').textContent = 'Hoera, de foto is helemaal vrij!'; api.goed(true); }
-        else if (!nogMogelijk()) { vakken.forEach(x => x.classList.add('weg')); v.querySelector('.opdr').textContent = 'Hoera, de foto is vrij!'; api.goed(true); } }
+      if (s === d) { sel.forEach(j => { vakken[j].classList.remove('kies'); vakken[j].classList.add('weg'); }); weg += sel.length; sel = []; teller(); api.punt(); api.vraag('samen ' + d);
+        if (vakken.every(x => x.classList.contains('weg')) ) { v.querySelector('.opdr').textContent = 'Hoera, de foto is helemaal vrij!'; api.vergeet(); api.goed(true); }
+        else if (!nogMogelijk()) { vakken.forEach(x => x.classList.add('weg')); v.querySelector('.opdr').textContent = 'Hoera, de foto is vrij!'; api.vergeet(); api.goed(true); } }
       else if (s > d) { vakken.forEach(x => x.classList.remove('kies')); const fout = sel; sel = []; teller(); fout.forEach(j => { vakken[j].classList.remove('schud'); void vakken[j].offsetWidth; vakken[j].classList.add('schud'); }); api.fout('teveel'); }
     });
     // Zijn er nog groepjes te vinden met de overgebleven vakjes?
@@ -537,12 +592,12 @@ const SPELLEN = {
       for (let i = 0; i < w.length; i++) for (const [dr, dc] of [[0, 1], [1, 0]]) { let r = Math.floor(i / K), c = i % K, s = 0;
         while (r < R && c < K && vrij(r * K + c)) { s += w[r * K + c]; if (s === d) return true; if (s > d) break; r += dr; c += dc; } }
       return false; }
-    zeg('raster', 'n' + d);
+    api.vraag('samen ' + d); zeg('raster', 'n' + d);
   }},
 
   familie: {naam: 'Rekenfamilie', ico: '👨‍👩‍👦', kleur: '#8e44ad', aantal: 2, nieuw(v, api) {
     const m = M(), c = rnd(3, m); let a = rnd(1, c - 1); if (a * 2 === c) a = a > 1 ? a - 1 : a + 1; const b = c - a;
-    const getallen = schud([a, b, c]);
+    const getallen = schud([a, b, c]); api.vraag(`familie ${Math.min(a, b)}, ${Math.max(a, b)}, ${c}`);
     const rijen = ['+', '+', '−', '−'];
     v.innerHTML = `<p class="opdr">Maak 2 plussommen en 2 minsommen met deze getallen.</p>
       <div class="kaartjes">${getallen.map(x => `<button class="gk">${x}</button>`).join('')}</div>
@@ -559,7 +614,7 @@ const SPELLEN = {
       const [x, y, z] = cel.map(Number), plus = rijen[r] === '+', ok = (plus ? x + y === z : x - y === z) && [x, y, z].sort().join() === [a, b, c].sort().join();
       const dubbel = klaarRijen.some(k2 => rijen[k2] === rijen[r] && vakjes.slice(k2 * 3, k2 * 3 + 3).map(q => q.textContent).join() === cel.join());
       const rij = v.querySelectorAll('.famRij')[r];
-      if (ok && !dubbel) { klaarRijen.push(r); rij.classList.add('ok'); if (klaarRijen.length === 4) { api.goed(); return; } api.punt(); volgendeLeeg(); }
+      if (ok && !dubbel) { klaarRijen.push(r); rij.classList.add('ok'); if (klaarRijen.length === 4) { api.goed(); return; } toon([660, 880], .08); volgendeLeeg(); }
       else { rij.classList.remove('schud'); void rij.offsetWidth; rij.classList.add('schud'); api.fout(dubbel ? 'andersom' : 'nogeens');
         setTimeout(() => { vakjes.slice(r * 3, r * 3 + 3).forEach(q => q.textContent = ''); zet(r * 3); }, 600); }
     });
@@ -777,7 +832,7 @@ const VOLGORDE = Object.keys(SPELLEN);
 
 /* ================= rondes (de tocht naar een kerstdier) ================= */
 // Een ronde = Julien's vaste reeks oefeningen.
-const RONDE = ['huis', 'sommen', 'raster', 'sommen', 'familie', 'tba', 'huis3'];
+const RONDE = ['huis', 'sommen', 'raster', 'sommen', 'familie', 'tba', 'huis3', 'race'];
 function maakTocht() {
   S.tocht = {rondes: [...Array(S.rondes)].map(() => [...RONDE]), r: 0, s: 0, o: 0, f: 0, sterren: []}; bewaar();
 }
@@ -792,7 +847,7 @@ function startTocht() {
   toonSpel();
 }
 function startLos(key) { huidig = {key, o: 0, f: 0, los: true, st: {}}; toonSpel(); }
-function toonSpel() { ga('spel'); $('#spelNaam').textContent = SPELLEN[huidig.key].ico + ' ' + SPELLEN[huidig.key].naam; opgave(); }
+function toonSpel() { huidig.start = Date.now(); ga('spel'); $('#spelNaam').textContent = SPELLEN[huidig.key].ico + ' ' + SPELLEN[huidig.key].naam; opgave(); }
 
 let opgaveNr = 0;
 function opgave() {
@@ -801,18 +856,25 @@ function opgave() {
   $('#wie').textContent = huidig.los ? 'Vrij spelen' : `Ronde ${S.tocht.r + 1} van ${S.tocht.rondes.length} · spelletje ${S.tocht.s + 1} van ${S.tocht.rondes[S.tocht.r].length}`;
   v.innerHTML = ''; v.style.pointerEvents = '';
   let klaar = false;
+  let vr = null; // huidige vraag voor de statistieken
+  const sluit = () => { if (!vr) return; const f = S.feit[vr.l] = S.feit[vr.l] || {n: 0, fe: 0, f: 0, t: 0, d: ''};
+    f.n++; if (vr.f) f.fe++; f.f += vr.f; f.t += Math.min(60000, Date.now() - vr.s); f.d = vandaag(); vr = null; bewaar(); };
   const api = {
     st: huidig.st,
+    vraag(label) { sluit(); vr = {l: label, s: Date.now(), f: 0}; },
+    vergeet() { vr = null; },
+    mis() { if (vr) vr.f++; },
+    juist() { sluit(); },
     weg: () => nr !== opgaveNr,
     goed(stil) {
-      if (klaar || nr !== opgaveNr) return; klaar = true; v.style.pointerEvents = 'none';
+      if (klaar || nr !== opgaveNr) return; klaar = true; v.style.pointerEvents = 'none'; sluit();
       toon([660, 880, 1100]); if (!stil) zeg(LOF[rnd(0, LOF.length - 1)]);
       huidig.o++; if (!huidig.los) { S.tocht.o = huidig.o; S.tocht.f = huidig.f; bewaar(); }
       $('#voortgang').children[huidig.o - 1]?.classList.add('v');
       setTimeout(() => { if (nr !== opgaveNr) return; if (huidig.o >= n) spelKlaar(); else opgave(); }, 1300);
     },
-    fout(zin) { if (klaar || nr !== opgaveNr) return; toon([300, 220], .16); huidig.f++; if (!huidig.los) { S.tocht.f = huidig.f; bewaar(); } zeg(zin || 'nogeens'); },
-    punt() { toon([660, 880], .08); zeg(LOF[rnd(0, LOF.length - 1)]); },
+    fout(zin) { if (klaar || nr !== opgaveNr) return; if (vr) vr.f++; toon([300, 220], .16); huidig.f++; if (!huidig.los) { S.tocht.f = huidig.f; bewaar(); } zeg(zin || 'nogeens'); },
+    punt() { sluit(); toon([660, 880], .08); zeg(LOF[rnd(0, LOF.length - 1)]); },
   };
   SPELLEN[key].nieuw(v, api);
 }
@@ -822,6 +884,8 @@ $('#stopSpel').onclick = () => { opgaveNr++; stilte(); ga('home'); };
 function sterrenVoor(f, n) { return f === 0 ? 3 : f <= Math.max(2, Math.ceil(n / 2)) ? 2 : 1; }
 function spelKlaar() {
   opgaveNr++;
+  S.log.push({d: vandaag(), k: huidig.key, o: aantalVan(huidig.key), f: huidig.f, t: Math.round((Date.now() - (huidig.start || Date.now())) / 1000)});
+  if (S.log.length > 1500) S.log = S.log.slice(-1500); bewaar();
   const st = sterrenVoor(huidig.f, aantalVan(huidig.key)), sp = SPELLEN[huidig.key];
   if (huidig.los) {
     tussen(`<div class="sterrenRij">${'⭐'.repeat(st)}</div><h2>${sp.naam} is klaar!</h2>
@@ -919,6 +983,40 @@ function toonInst() {
 $('#naamKnop').onclick = () => { const n = prompt('Hoe heet je?', S.naam || ''); if (n !== null) { S.naam = n.trim().slice(0, 20); bewaar(); toonInst(); } };
 $('#nieuweTocht').onclick = () => { if (confirm('De huidige rondes opnieuw beginnen?')) { maakTocht(); ga('home'); } };
 $('#allesWeg').onclick = () => { if (confirm('Alles wissen, ook de kerstdieren?')) { localStorage.removeItem('rekenspellen'); location.reload(); } };
+
+/* ================= statistieken ================= */
+function kleurVan(f) { if (!f || !f.n) return 'grijs'; const r = f.fe / f.n, t = f.t / f.n / 1000; return r >= .5 ? 'roodp' : r > .2 || t > 8 ? 'oranje' : 'groen'; }
+function toonStats() {
+  const log = S.log || [], feit = S.feit || {}, dag = d => { const x = new Date(); x.setDate(x.getDate() - d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const dagen = [...Array(14)].map((_, i) => dag(13 - i));
+  const perDag = dagen.map(d => { const l = log.filter(x => x.d === d); return {d, min: l.reduce((t, x) => t + x.t, 0) / 60, f: l.reduce((t, x) => t + x.f, 0), o: l.reduce((t, x) => t + x.o, 0)}; });
+  const vd = perDag[13], week = perDag.slice(7);
+  const maxMin = Math.max(5, ...perDag.map(x => x.min)), maxF = Math.max(5, ...perDag.map(x => x.f));
+  let h = `<div class="inst"><h3>Vandaag</h3><div class="kpi"><div><b>${Math.round(vd.min)}</b><small>minuten</small></div><div><b>${vd.o}</b><small>oefeningen</small></div><div><b>${vd.f}</b><small>fouten</small></div></div>
+    <p style="margin-top:8px">Deze week: ${Math.round(week.reduce((t, x) => t + x.min, 0))} minuten op ${week.filter(x => x.o).length} van de 7 dagen.</p></div>`;
+  h += `<div class="inst"><h3>Laatste 14 dagen</h3><div class="grafiek">${perDag.map(x => `<div class="dg"><div style="display:flex;gap:1px;width:100%;align-items:flex-end;height:100%">
+      <div class="bar" style="height:${x.min / maxMin * 100}%" title="${Math.round(x.min)} min"></div><div class="bar f" style="height:${x.f / maxF * 100}%"></div></div><span>${+x.d.slice(8)}</span></div>`).join('')}</div>
+    <div class="leg"><span><i style="background:#4a90e2"></i>minuten gespeeld</span><span><i style="background:#ff6b6b"></i>fouten</span></div></div>`;
+  const keys = [...new Set([...RONDE, ...log.map(x => x.k)])].filter(k => SPELLEN[k]);
+  h += `<div class="inst"><h3>Per oefening (14 dagen)</h3><table class="tabel"><tr><td></td><td>keer</td><td>juist</td><td>tijd/oef.</td></tr>${keys.map(k => {
+      const l = log.filter(x => x.k === k && dagen.includes(x.d)), o = l.reduce((t, x) => t + x.o, 0), f = l.reduce((t, x) => t + x.f, 0), t = l.reduce((t2, x) => t2 + x.t, 0);
+      const pct = o ? Math.max(0, Math.round(100 * (1 - f / (o + f)))) : null, kl = pct === null ? 'grijs' : pct >= 80 ? 'groen' : pct >= 60 ? 'oranje' : 'roodp';
+      return `<tr><td>${SPELLEN[k].ico} ${SPELLEN[k].naam}</td><td>${l.length}</td><td><span class="pil ${kl}">${pct === null ? '–' : pct + '%'}</span></td><td>${o ? Math.round(t / o) + ' s' : '–'}</td></tr>`; }).join('')}</table>
+    <p>"Juist" = deel van de antwoorden dat meteen juist was.</p></div>`;
+  const m = Math.max(S.max, 5);
+  h += `<div class="inst"><h3>Splitsingen</h3><div class="splits">${[...Array(m - 2)].map((_, i) => { const n = i + 3; let c = ''; for (let a = 1; a <= n / 2; a++) { const f = feit[`${n} = ${a} + ${n - a}`]; c += `<span class="${kleurVan(f)}">${a}+${n - a}</span>`; } return `<div><b>${n}</b>${c}</div>`; }).join('')}</div>
+    <div class="leg"><span><i class="groen"></i>goed en vlot</span><span><i class="oranje"></i>soms fout of traag</span><span><i class="roodp"></i>vaak fout</span><span><i class="grijs"></i>nog niet geoefend</span></div></div>`;
+  const items = Object.entries(feit).filter(([l, f]) => f.n && !l.startsWith('samen'));
+  const moeilijk = items.filter(([, f]) => f.fe).sort((a, b) => b[1].fe / b[1].n - a[1].fe / a[1].n || b[1].fe - a[1].fe).slice(0, 10);
+  const traag = items.filter(([, f]) => !f.fe && f.t / f.n > 8000).sort((a, b) => b[1].t / b[1].n - a[1].t / a[1].n).slice(0, 8);
+  h += `<div class="inst"><h3>Nog moeilijk</h3>${moeilijk.length ? `<ol class="lijst">${moeilijk.map(([l, f]) => `<li><b>${l}</b>: ${f.fe} van ${f.n} keer fout</li>`).join('')}</ol>` : '<p>Nog geen fouten. Knap!</p>'}</div>`;
+  h += `<div class="inst"><h3>Juist, maar nog traag</h3>${traag.length ? `<ol class="lijst">${traag.map(([l, f]) => `<li><b>${l}</b>: gemiddeld ${Math.round(f.t / f.n / 1000)} seconden</li>`).join('')}</ol>` : '<p>Niets traags gevonden.</p>'}</div>`;
+  const rec = Object.entries(S.records || {});
+  h += `<div class="inst"><h3>⏱️ Records race tegen de klok</h3>${rec.length ? rec.map(([t, r]) => `<p>Tot ${t}: <b>${r}</b> sommen in 1 minuut</p>`).join('') : '<p>Nog niet gespeeld.</p>'}</div>`;
+  $('#statsInh').innerHTML = h;
+}
+$('#naarStats').onclick = () => { toonStats(); ga('stats'); };
+$('#statsTerug').onclick = () => ga('instellingen');
 
 toonHome();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

@@ -84,6 +84,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .blok.k{--d:14px;padding:4px;border-width:2px}
 .blok.g{--d:26px}
 .blok.leeg{min-width:40px;min-height:40px;justify-content:center;align-items:center;font-weight:900;color:#aaa}
+.vuurwerk{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 /* splitshuis */
 .huis{display:flex;flex-direction:column;align-items:center;width:220px}
 .dak{width:100%;height:80px;background:#e74c3c;clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
@@ -291,10 +292,15 @@ function kiesIosStem() { if (!('speechSynthesis' in window)) return; const v = s
   iosStem = best(be) || best(nl) || null; }
 if ('speechSynthesis' in window) { kiesIosStem(); speechSynthesis.onvoiceschanged = kiesIosStem; }
 function stilte() { stemNr++; wachtrij = []; speler.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
-function zeg(...sleutels) { laatste = sleutels; if (!S.stem) return; stilte(); wachtrij = [...sleutels]; volgendeZin(stemNr); }
+let nuSleutel = '';
+const isLof = k => /^(lof|kort|herstel|reeks)/.test(k);
+function zeg(...sleutels) { laatste = sleutels; if (!S.stem) return;
+  // Een complimentje dat nog bezig is, wordt eerst afgemaakt: de nieuwe opdracht komt erachter.
+  if (isLof(nuSleutel) && !speler.paused && !isLof(sleutels[0])) { wachtrij.push(...sleutels); return; }
+  stilte(); wachtrij = [...sleutels]; volgendeZin(stemNr); }
 function volgendeZin(nr) {
   if (nr !== stemNr || !wachtrij.length) return;
-  const k = wachtrij.shift();
+  const k = wachtrij.shift(); nuSleutel = k;
   speler.src = 'stem/' + k + '.mp3';
   speler.onended = () => setTimeout(() => volgendeZin(nr), 120);
   speler.onerror = () => { if (nr !== stemNr) return; const rest = [k, ...wachtrij]; wachtrij = []; iosZeg(rest.map(x => ZIN[x] || x).join(' ')); };
@@ -302,7 +308,23 @@ function volgendeZin(nr) {
 }
 function iosZeg(t) { if (!('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(t);
   u.lang = iosStem ? iosStem.lang : 'nl-BE'; if (iosStem) u.voice = iosStem; u.rate = .95; u.pitch = 1.1; speechSynthesis.speak(u); }
-const LOF = ['lof1', 'lof2', 'lof3', 'lof4', 'lof5', 'lof6'];
+const LOF = [...Array(14)].map((_, i) => 'lof' + (i + 1));
+let laatsteLof = '';
+const kies = (lijst) => { let k; do k = lijst[rnd(0, lijst.length - 1)]; while (k === laatsteLof && lijst.length > 1); laatsteLof = k; return k; };
+const KORT = ['kort1', 'kort2', 'kort3', 'kort4', 'kort5'], HERSTEL = ['herstel1', 'herstel2', 'herstel3'], NOGEENS = ['nogeens', 'nogeens2', 'nogeens3', 'nogeens4'];
+let reeks = 0; // juiste antwoorden na elkaar zonder fout
+/* Vuurwerk: knallende sterretjes over het scherm */
+function vuurwerk(knallen = 4) {
+  const c = document.createElement('canvas'); c.className = 'vuurwerk'; c.width = innerWidth * 2; c.height = innerHeight * 2; document.body.appendChild(c);
+  const g = c.getContext('2d'), deeltjes = [], kl = ['#ffd54a', '#ff6b6b', '#4a90e2', '#2ecc71', '#e84393', '#fff', '#9b59b6'];
+  for (let k = 0; k < knallen; k++) setTimeout(() => { const x = c.width * (.15 + Math.random() * .7), y = c.height * (.15 + Math.random() * .4), kleur = kl[rnd(0, kl.length - 1)];
+      toon([200 + Math.random() * 100, 120], .12);
+      for (let i = 0; i < 60; i++) { const h = Math.random() * Math.PI * 2, v = 3 + Math.random() * 9; deeltjes.push({x, y, vx: Math.cos(h) * v, vy: Math.sin(h) * v, l: 1, kleur: kans(.25) ? '#fff' : kleur}); } }, k * 380);
+  const t0 = performance.now();
+  (function stap(t) { g.clearRect(0, 0, c.width, c.height);
+    deeltjes.forEach(d => { d.x += d.vx; d.y += d.vy; d.vy += .18; d.vx *= .98; d.l -= .012; if (d.l > 0) { g.globalAlpha = d.l; g.fillStyle = d.kleur; g.beginPath(); g.arc(d.x, d.y, 9 * d.l + 3, 0, 7); g.fill(); } });
+    if (t - t0 < knallen * 380 + 2200) requestAnimationFrame(stap); else c.remove(); })(t0);
+}
 function feest() { toon([523, 659, 784, 1046], .16); const c = document.createElement('div'); c.className = 'confetti';
   for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = ['#ff6b6b', '#ffd54a', '#4a90e2', '#2ecc71', '#fff'][i % 5];
     p.style.animationDelay = Math.random() * .6 + 's'; c.appendChild(p); } document.body.appendChild(c); setTimeout(() => c.remove(), 3000); }
@@ -354,7 +376,7 @@ const SPELLEN = {
         const nieuwRecord = score > rec; if (nieuwRecord) { S.records[m] = score; bewaar(); }
         vraagVeld.outerHTML = `<div class="midden"><div style="font-size:64px">${nieuwRecord ? '🏆' : '⏱️'}</div><h2>${score} ${score === 1 ? 'som' : 'sommen'}!</h2>
           <p>${nieuwRecord ? (rec ? `Nieuw record! Vorige keer: ${rec}.` : 'Dat is je eerste record!') : `Je record is ${rec}. Volgende keer verbeter je het!`}</p></div>`;
-        if (nieuwRecord) feest(); zeg(nieuwRecord ? 'record' : 'raceklaar');
+        if (nieuwRecord) { feest(); vuurwerk(5); } zeg(nieuwRecord ? 'record' : 'raceklaar');
         setTimeout(() => api.goed(true), 3500);
       }, 250);
     };
@@ -376,7 +398,7 @@ const SPELLEN = {
       const cel = v.querySelectorAll('.vloer')[i].querySelector('.q'); cel.textContent = juist; cel.classList.remove('q'); cel.classList.add('ok');
       i++; zetActief();
       if (i >= vloeren.length) { api.goed(); return true; }
-      toon([700, 900], .06); setTimeout(() => v.querySelectorAll('.toetsen button.ok').forEach(b => b.classList.remove('ok')), 300); return true;
+      api.klein(); setTimeout(() => v.querySelectorAll('.toetsen button.ok').forEach(b => b.classList.remove('ok')), 300); return true;
     });
     zeg('huis3');
   }},
@@ -403,7 +425,7 @@ const SPELLEN = {
         <div class="tekeningen">${zichtbaar.map((o, i) => `<button class="tek" data-i="${i}">${tek(o.w, o.x)}</button>`).join('')}</div>`;
       stap.querySelectorAll('.tek').forEach(b => b.onclick = () => {
         const o = zichtbaar[+b.dataset.i];
-        if (o.ok) { b.classList.add('ok'); toon([700, 900], .07); setTimeout(stapB, 700); }
+        if (o.ok) { b.classList.add('ok'); api.klein(); setTimeout(stapB, 1100); }
         else { b.classList.remove('schud'); void b.offsetWidth; b.classList.add('schud', 'nee'); api.fout('tbaTfout'); }
       });
       if (!stap.dataset.gelezen) { stap.dataset.gelezen = 1; zeg(`tba_${nr}_${s.a}_${s.b}`, 'tbaT'); } else zeg('tbaT');
@@ -423,7 +445,7 @@ const SPELLEN = {
           const leeg = vak.findIndex(x => !x.textContent); if (leeg >= 0) { zet(leeg); return; }
           const [x, o, y, z] = vak.map(q => q.textContent), X = +x, Y = +y, Z = +z;
           const ok = plus ? (o === '+' && X + Y === Z && Z === s.c && [X, Y].sort().join() === [s.a, s.b].sort().join()) : (o === '−' && X === s.a && Y === s.b && Z === s.c);
-          if (ok) { stap.querySelector('.bew').classList.add('ok'); toon([700, 900], .07); setTimeout(() => stapA(`${x} ${o} ${y} = ${z}`), 700); }
+          if (ok) { stap.querySelector('.bew').classList.add('ok'); api.klein(); setTimeout(() => stapA(`${x} ${o} ${y} = ${z}`), 1100); }
           else { const bw = stap.querySelector('.bew'); bw.classList.remove('schud'); void bw.offsetWidth; bw.classList.add('schud'); api.fout(); setTimeout(() => { vak.forEach(q => q.textContent = ''); zet(0); }, 600); } };
         pad.appendChild(b); });
       zeg('tbaB');
@@ -455,7 +477,7 @@ const SPELLEN = {
       const cel = v.querySelectorAll('.vloer')[i].querySelector('.q'); cel.textContent = juist; cel.classList.remove('q'); cel.classList.add('ok');
       i++; zetActief();
       if (i >= vloeren.length) { api.goed(); return true; }
-      toon([700, 900], .06); setTimeout(() => v.querySelectorAll('.toetsen button.ok').forEach(b => b.classList.remove('ok')), 300); return true;
+      api.klein(); setTimeout(() => v.querySelectorAll('.toetsen button.ok').forEach(b => b.classList.remove('ok')), 300); return true;
     });
     zeg('huis');
   }},
@@ -525,7 +547,7 @@ const SPELLEN = {
       const [x, y, z] = cel.map(Number), plus = rijen[r] === '+', ok = (plus ? x + y === z : x - y === z) && [x, y, z].sort().join() === [a, b, c].sort().join();
       const dubbel = klaarRijen.some(k2 => rijen[k2] === rijen[r] && vakjes.slice(k2 * 3, k2 * 3 + 3).map(q => q.textContent).join() === cel.join());
       const rij = v.querySelectorAll('.famRij')[r];
-      if (ok && !dubbel) { klaarRijen.push(r); rij.classList.add('ok'); if (klaarRijen.length === 4) { api.goed(); return; } toon([660, 880], .08); volgendeLeeg(); }
+      if (ok && !dubbel) { klaarRijen.push(r); rij.classList.add('ok'); if (klaarRijen.length === 4) { api.goed(); return; } api.klein(); volgendeLeeg(); }
       else { rij.classList.remove('schud'); void rij.offsetWidth; rij.classList.add('schud'); api.fout(dubbel ? 'andersom' : 'nogeens');
         setTimeout(() => { vakjes.slice(r * 3, r * 3 + 3).forEach(q => q.textContent = ''); zet(r * 3); }, 600); }
     });
@@ -564,7 +586,7 @@ function opgave() {
   $('#wie').textContent = huidig.los ? 'Vrij spelen' : `Ronde ${S.tocht.r + 1} van ${S.tocht.rondes.length} · spelletje ${S.tocht.s + 1} van ${S.tocht.rondes[S.tocht.r].length}`;
   v.innerHTML = ''; v.style.pointerEvents = '';
   let klaar = false;
-  let vr = null; // huidige vraag voor de statistieken
+  let vr = null, vrFout = false; // huidige vraag voor de statistieken; was er al een fout bij deze opgave?
   const sluit = () => { if (!vr) return; const f = S.feit[vr.l] = S.feit[vr.l] || {n: 0, fe: 0, f: 0, t: 0, d: ''};
     f.n++; if (vr.f) f.fe++; f.f += vr.f; f.t += Math.min(60000, Date.now() - vr.s); f.d = vandaag(); vr = null; bewaar(); };
   const api = {
@@ -576,13 +598,16 @@ function opgave() {
     weg: () => nr !== opgaveNr,
     goed(stil) {
       if (klaar || nr !== opgaveNr) return; klaar = true; v.style.pointerEvents = 'none'; sluit();
-      toon([660, 880, 1100]); if (!stil) zeg(LOF[rnd(0, LOF.length - 1)]);
+      toon([660, 880, 1100]); const hadFout = vrFout; reeks = hadFout ? 0 : reeks + 1;
+      if (!stil) { if ([3, 5, 8, 12, 16, 20].includes(reeks)) { zeg(reeks >= 12 ? 'reeks12' : 'reeks' + reeks); vuurwerk(reeks >= 5 ? 5 : 3); }
+        else if (hadFout) zeg(kies(HERSTEL)); else zeg(kies(LOF)); }
       huidig.o++; if (!huidig.los) { S.tocht.o = huidig.o; S.tocht.f = huidig.f; bewaar(); }
       $('#voortgang').children[huidig.o - 1]?.classList.add('v');
       setTimeout(() => { if (nr !== opgaveNr) return; if (huidig.o >= n) spelKlaar(); else opgave(); }, 1300);
     },
-    fout(zin) { if (klaar || nr !== opgaveNr) return; if (vr) vr.f++; toon([300, 220], .16); huidig.f++; if (!huidig.los) { S.tocht.f = huidig.f; bewaar(); } zeg(zin || 'nogeens'); },
-    punt() { sluit(); toon([660, 880], .08); zeg(LOF[rnd(0, LOF.length - 1)]); },
+    fout(zin) { if (klaar || nr !== opgaveNr) return; if (vr) vr.f++; vrFout = true; reeks = 0; toon([300, 220], .16); huidig.f++; if (!huidig.los) { S.tocht.f = huidig.f; bewaar(); } zeg(zin || kies(NOGEENS)); },
+    klein() { toon([700, 900], .06); if (kans(.6)) zeg(vrFout ? kies(HERSTEL) : kies(KORT)); vrFout = false; },
+    punt() { sluit(); toon([660, 880], .08); zeg(vrFout ? kies(HERSTEL) : kies(KORT.concat(LOF))); vrFout = false; },
   };
   SPELLEN[key].nieuw(v, api);
 }
@@ -607,7 +632,7 @@ function spelKlaar() {
     if (t.r >= t.rondes.length) return dierVerdiend();
     tussen(`<div style="font-size:90px;animation:pop .5s">🏅</div><h2>Ronde ${t.r} is klaar!</h2><p>Nog ${t.rondes.length - t.r} ${t.rondes.length - t.r === 1 ? 'ronde' : 'rondes'}, dan krijg je een kerstdier.</p>
       <button class="groteKnop" id="tA">▶ Volgende ronde</button><button class="groteKnop" style="background:#4a90e2;box-shadow:0 5px 0 #2f6db4" id="tB">🏠 Even stoppen</button>`);
-    feest(); zeg('rondeklaar');
+    feest(); vuurwerk(6); zeg('rondeklaar');
   } else {
     bewaar(); const vk = SPELLEN[t.rondes[t.r][t.s]];
     tussen(`<div class="sterrenRij">${'⭐'.repeat(st)}</div><h2>Goed gedaan!</h2><p>Volgend spelletje: <b>${vk.ico} ${vk.naam}</b></p>
@@ -625,7 +650,7 @@ function dierVerdiend() {
     const d = DIEREN[nr % DIEREN.length];
     tussen(`<h2>Nieuw kerstdier!</h2><div class="dierGroot ${d.img ? 'img' : ''}">${dierToon(nr)}</div><h2>${d.naam}</h2>
       <button class="groteKnop" id="tA">🐾 Naar mijn kerstdieren</button><button class="groteKnop" style="background:#4a90e2;box-shadow:0 5px 0 #2f6db4" id="tB">🏠 Naar het begin</button>`);
-    feest(); zeg('dier');
+    feest(); vuurwerk(8); zeg('dier');
     $('#tA').onclick = () => { toonVerz(); ga('verzameling'); }; $('#tB').onclick = () => ga('home');
   };
 }

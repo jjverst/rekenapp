@@ -4,6 +4,9 @@ const ZIN = {
   welkom: 'Hallo! Zullen we samen rekenen?',
   verder: 'Daar ben je weer! We gaan verder.',
   nogeens: 'Probeer nog eens.',
+  nogeens2: 'Bijna! Probeer het nog een keertje.',
+  nogeens3: 'Oei. Kijk nog eens goed, je kan het!',
+  nogeens4: 'Geen probleem, probeer nog eens.',
   tewe: 'Dat is te weinig.',
   teveel: 'Dat is te veel.',
   spelklaar: 'Goed gedaan! Op naar het volgende spelletje.',
@@ -18,6 +21,12 @@ const ZIN = {
   andersom: 'Die heb je al. Probeer het eens andersom.',
   // complimentjes
   lof1: 'Goed zo!', lof2: 'Super!', lof3: 'Knap gedaan!', lof4: 'Bravo!', lof5: 'Helemaal juist!', lof6: 'Jij kan dat!',
+  lof7: 'Wauw, wat knap!', lof8: 'Fantastisch!', lof9: 'Goed gerekend!', lof10: 'Jij bent een echte rekenkampioen!',
+  lof11: 'Prachtig!', lof12: 'Dat is juist, goed gedaan!', lof13: 'Hoera!', lof14: 'Wat ben jij slim!',
+  kort1: 'Ja!', kort2: 'Juist!', kort3: 'Mooi zo!', kort4: 'Goed!', kort5: 'Top!',
+  herstel1: 'Zie je wel, je kan het!', herstel2: 'Goed doorgezet!', herstel3: 'Ja, nu heb je het!',
+  reeks3: 'Drie keer juist na elkaar!', reeks5: 'Vijf keer juist op een rij! Wat ben jij goed bezig!',
+  reeks8: 'Acht keer juist na elkaar. Jij bent niet te stoppen!', reeks12: 'Twaalf op een rij! Dat is een record!',
   // getallen
   ...Object.fromEntries([...Array(21)].map((_, i) => ['n' + i, String(i)]))
 };

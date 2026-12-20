@@ -152,90 +152,6 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .splits{display:flex;flex-direction:column;gap:5px}.splits div{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.splits b{width:28px}
 .splits span{font-size:12px;font-weight:800;padding:3px 5px;border-radius:7px;color:#fff}
 .lijst{margin:0;padding-left:18px;font-size:15px}.lijst li{margin:3px 0}
-/* kikker */
-.lijn{position:relative;width:100%;display:flex;justify-content:space-between;padding-top:46px;margin-top:10px}
-.lijn::before{content:"";position:absolute;left:4px;right:4px;bottom:20px;height:6px;background:#7fb3e6;border-radius:3px}
-.steen{position:relative;z-index:1;width:calc((100% - 10px)/11);max-width:42px;min-width:24px;height:40px;border-radius:50%;background:#7cc47c;border:2px solid #4e9a4e;font-weight:900;font-size:16px;color:#0d3b0d;display:grid;place-items:center}
-.steen.nee{background:var(--rood);animation:schud .4s}
-.steen.ok{background:var(--goud)}
-.kikkerf{position:absolute;top:0;font-size:36px;transition:left .22s ease;transform:translateX(-50%)}
-.kikkerf.hop{animation:hop .22s}
-@keyframes hop{50%{transform:translate(-50%,-18px)}}
-/* weegschaal */
-.weeg{position:relative;width:100%;height:200px;margin-top:4px}
-.voet{position:absolute;left:50%;bottom:0;width:16px;height:120px;margin-left:-8px;background:#8b5a2b;border-radius:6px}
-.voet::after{content:"";position:absolute;bottom:-4px;left:-40px;width:96px;height:14px;background:#8b5a2b;border-radius:8px}
-.arm{position:absolute;left:6%;right:6%;top:70px;height:10px;background:#a0522d;border-radius:5px;transition:transform .6s;transform-origin:50% 50%}
-.schaal{position:absolute;top:8px;width:44%;min-height:70px;transform:translateY(0);display:flex;flex-direction:column;align-items:center}
-.schaal.l{left:-6%}.schaal.r{right:-6%}
-.schaal .bord{width:100%;height:8px;background:#555;border-radius:4px;margin-top:4px}
-.schaal .inh{display:flex;align-items:flex-end;justify-content:center;gap:4px;min-height:60px;transform:translateY(-100%);position:absolute;bottom:12px}
-.vraagbol{width:40px;height:40px;border-radius:50%;background:var(--goud);color:#3b2a00;font-weight:900;font-size:24px;display:grid;place-items:center}
-/* kiekeboe */
-.kiek{display:flex;align-items:flex-end;justify-content:center;gap:16px;min-height:120px}
-.muts{position:relative;width:110px;height:110px;animation:mutsval .6s ease-out}
-.muts .drh{position:absolute;left:5px;right:5px;bottom:14px;height:90px;background:#d63031;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.muts .rand{position:absolute;left:0;right:0;bottom:0;height:22px;background:#fff;border-radius:12px;border:2px solid #ddd}
-.muts .bol{position:absolute;left:50%;top:-8px;width:22px;height:22px;margin-left:-11px;background:#fff;border-radius:50%;border:2px solid #ddd}
-.muts b{position:absolute;left:0;right:0;bottom:30px;text-align:center;color:#fff;font-size:30px}
-@keyframes mutsval{from{transform:translateY(-160px)}to{transform:translateY(0)}}
-/* winkel */
-.prijs{display:flex;align-items:center;gap:14px}
-.prijs .ding{font-size:70px}
-.prijs .label{background:#fff3c4;border:3px solid var(--goud);border-radius:14px;padding:6px 14px;font-size:34px;font-weight:900;transform:rotate(-4deg)}
-.toog{width:100%;min-height:86px;border-radius:16px;background:#f4e3c8;border:3px dashed #c9a46b;display:flex;flex-wrap:wrap;gap:6px;padding:8px;align-items:center;justify-content:center}
-.toog:empty::after{content:"Leg hier je muntjes";color:#a07d4a;font-weight:700}
-.munt{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:19px;color:#5a4200;background:radial-gradient(circle at 35% 30%,#fff4b0,#f0c419 60%,#c99700);border:3px solid #a67c00;box-shadow:0 3px 0 rgba(0,0,0,.2);animation:pop .25s}
-.munt.twee{background:radial-gradient(circle at 35% 30%,#fff,#d6d6d6 40%,#f0c419 41%,#c99700);color:#333}
-.munt.vijf{border-radius:10px;width:78px;height:46px;background:linear-gradient(135deg,#d7f5e3,#8fd6a8);border-color:#3d9a61;color:#1d5c34}
-.beurs{display:flex;gap:12px;justify-content:center}
-.betaal{padding:14px 30px;border-radius:18px;background:var(--groen);color:#fff;font-weight:900;font-size:22px;box-shadow:0 4px 0 #1e9e5a;margin-top:auto}
-/* ballonnen */
-.lucht{position:relative;width:100%;flex:1;min-height:330px}
-.ballon{position:absolute;width:76px;height:92px;border-radius:50% 50% 48% 48%;display:grid;place-items:center;font-size:32px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);animation:zweef 3s ease-in-out infinite;transition:transform .15s}
-.ballon::after{content:"";position:absolute;bottom:-34px;left:50%;width:2px;height:34px;background:#888}
-.ballon.kies{outline:5px solid var(--goud);outline-offset:3px}
-.ballon.knal{animation:knal .3s forwards}
-@keyframes zweef{50%{translate:0 -10px}}
-@keyframes knal{to{transform:scale(1.6);opacity:0}}
-.doel{background:var(--goud);color:#3b2a00;border-radius:50%;width:76px;height:76px;display:grid;place-items:center;font-size:40px;font-weight:900}
-/* rekenrek */
-.rek{position:relative;width:100%;height:70px;margin:20px 0}
-.rek .stang{position:absolute;left:0;right:0;top:32px;height:6px;background:#8b5a2b;border-radius:3px}
-.rek .kraal{position:absolute;top:10px;width:9%;height:50px;border-radius:45%;transition:left .25s;border:2px solid rgba(0,0,0,.25)}
-.rek .kraal.r{background:#e74c3c}.rek .kraal.w{background:#fafafa}
-.rek .kader{position:absolute;inset:0 -6px;border:6px solid #8b5a2b;border-radius:10px}
-.klaar{padding:12px 30px;border-radius:18px;background:var(--groen);color:#fff;font-weight:900;font-size:22px;box-shadow:0 4px 0 #1e9e5a;margin-top:auto}
-/* krokodil */
-.kroko{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;margin-top:10px}
-.kaart{flex:1;min-height:130px;border-radius:18px;background:#eef1fb;border:3px solid #c9d0ea;display:grid;place-items:center;font-size:56px;font-weight:900;color:var(--ink)}
-.kaart:active{transform:scale(.97)}
-.kaart.ok{background:#dff7e8;border-color:var(--groen)}
-.krok{font-size:52px;width:74px;text-align:center;transition:transform .3s}
-.isgelijk{padding:12px 28px;border-radius:18px;background:var(--blauw);color:#fff;font-weight:900;font-size:26px;box-shadow:0 4px 0 #2f6db4}
-/* buurgetallen */
-.rijtje{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.rijtje span{width:58px;height:66px;border-radius:14px;background:#eef1fb;border:3px solid #c9d0ea;display:grid;place-items:center;font-size:34px;font-weight:900}
-.rijtje span.q{background:#fff7d6;border-color:var(--goud)}
-/* memory */
-.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
-.mk{aspect-ratio:3/4;border-radius:14px;background:linear-gradient(135deg,#4a90e2,#2b5fb3);display:grid;place-items:center;font-size:26px;font-weight:900;color:var(--ink);border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.2);overflow:hidden}
-.mk.open{background:#fff;border-color:#c9d0ea}
-.mk.weg{visibility:hidden}
-.mk.open .blok{border:0;padding:2px}
-/* bordspel */
-.bord{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}
-.vak{aspect-ratio:1;border-radius:12px;background:#eef1fb;position:relative;display:grid;place-items:center;font-size:13px;color:#99a;font-weight:800}
-.vak:nth-child(odd){background:#dfe6fa}
-.vak.fin{background:#ffe9a8}
-.vak .pion{position:absolute;font-size:26px}
-.vak .pion.ik{left:2px;top:0}.vak .pion.vos{right:2px;bottom:0}
-.dobbel{font-size:22px;padding:12px 24px;border-radius:18px;background:var(--paars);color:#fff;font-weight:900;box-shadow:0 4px 0 #6e3d82}
-.dsteen{display:inline-grid;grid-template-columns:repeat(3,12px);grid-template-rows:repeat(3,12px);gap:4px;padding:8px;background:#fff;border:3px solid var(--ink);border-radius:12px;vertical-align:middle}
-.dsteen i{border-radius:50%}.dsteen i.v{background:#111}
-/* verhaal */
-.verhaalIco{font-size:90px;line-height:1}
-.verhaalTekst{font-size:19px;line-height:1.45;text-align:center;font-weight:600}
 /* tussenschermen */
 .midden{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 .midden h2{font-size:30px;margin:0}
@@ -401,12 +317,6 @@ function getalbeeld(n, maat = '') {
 // Een getal uit 1..max, of af en toe 0
 function plusSom() { const m = M(); if (nulKans()) { const a = rnd(1, m); return kans(.5) ? {a, b: 0, c: a} : {a: 0, b: a, c: a}; } const c = rnd(2, m), a = rnd(1, c - 1); return {a, b: c - a, c}; }
 function minSom() { const m = M(); const a = rnd(2, m); if (nulKans()) return kans(.5) ? {a, b: a, c: 0} : {a, b: 0, c: a}; const b = rnd(1, a - 1); return {a, b, c: a - b}; }
-function willekeurigeVraag() { // voor het bordspel
-  const t = rnd(0, 2);
-  if (t === 0) { const s = plusSom(); return {html: `${s.a} + ${s.b} = ?`, ant: s.c}; }
-  if (t === 1) { const s = minSom(); return {html: `${s.a} − ${s.b} = ?`, ant: s.c}; }
-  const s = plusSom(); return {html: `${s.c} = ${s.a} + ?`, ant: s.b};
-}
 function toetsen(veld, check, van = 0, tot = M()) {
   const w = document.createElement('div'); w.className = 'toetsen';
   for (let i = van; i <= tot; i++) { const b = document.createElement('button'); b.textContent = i;
@@ -620,213 +530,6 @@ const SPELLEN = {
     });
     zeg('familie');
   }},
-
-  kikker: {naam: 'Kikkersprong', ico: '🐸', kleur: '#27ae60', nieuw(v, api) {
-    const m = M(), plus = kans(.55); let a, b, c;
-    if (plus) { a = nulKans() ? 0 : rnd(1, m - 1); b = rnd(1, m - a); c = a + b; }
-    else { a = rnd(2, m); b = nulKans() ? a : rnd(1, a - 1); c = a - b; }
-    v.innerHTML = `<p class="opdr">De kikker springt ${plus ? 'vooruit' : 'terug'}.<br>Waar komt hij?</p><div class="som">${a} ${plus ? '+' : '−'} ${b} = ?</div>`;
-    const lijn = el('<div class="lijn"></div>'); v.appendChild(lijn);
-    const stenen = [];
-    for (let i = 0; i <= m; i++) { const s = el(`<button class="steen">${i}</button>`); s.style.width = `calc((100% - ${m}px)/${m + 1})`; lijn.appendChild(s); stenen.push(s); }
-    const k = el('<div class="kikkerf">🐸</div>'); lijn.appendChild(k);
-    const zet = i => { k.style.left = (stenen[i].offsetLeft + stenen[i].offsetWidth / 2) + 'px'; };
-    requestAnimationFrame(() => zet(a));
-    stenen.forEach((s, i) => s.onclick = async () => {
-      if (i !== c) { s.classList.remove('nee'); void s.offsetWidth; s.classList.add('nee'); api.fout(); return; }
-      v.style.pointerEvents = 'none'; s.classList.add('ok');
-      let p = a; while (p !== c) { p += plus ? 1 : -1; k.classList.remove('hop'); void k.offsetWidth; k.classList.add('hop'); zet(p); toon([500 + p * 40], .08); await wacht(260); }
-      api.goed();
-    });
-    zeg(plus ? 'kikkerplus' : 'kikkermin', 'kikker');
-  }},
-
-  weeg: {naam: 'Weegschaal', ico: '⚖️', kleur: '#8e44ad', nieuw(v, api) {
-    const m = M(), n = rnd(2, m), a = nulKans() ? n : rnd(1, n - 1), x = n - a;
-    v.innerHTML = `<p class="opdr">Maak het even zwaar!<br>Hoeveel moet erbij?</p>
-      <div class="weeg"><div class="voet"></div><div class="arm" id="arm">
-        <div class="schaal l"><div class="inh">${getalbeeld(n, 'k')}</div><div class="bord"></div></div>
-        <div class="schaal r"><div class="inh" id="rechts">${a ? getalbeeld(a, 'k') : ''}<span class="vraagbol">?</span></div><div class="bord"></div></div>
-      </div></div><div class="som">${n} = ${a} + ?</div>`;
-    const arm = v.querySelector('#arm'), rechts = v.querySelector('#rechts');
-    const kantel = r => { const d = Math.max(-12, Math.min(12, (r - n) * 3)); arm.style.transform = `rotate(${d}deg)`; arm.querySelectorAll('.inh').forEach(i => i.style.transform = `translateY(-100%) rotate(${-d}deg)`); };
-    kantel(a);
-    let bezig = false;
-    toetsen(v, i => {
-      if (bezig) return false;
-      const extra = i ? getalbeeld(i, 'k') : '';
-      rechts.innerHTML = (a ? getalbeeld(a, 'k') : '') + extra; kantel(a + i);
-      if (i === x) { api.goed(); return true; }
-      bezig = true; api.fout(a + i < n ? 'tewe' : 'teveel');
-      setTimeout(() => { bezig = false; rechts.innerHTML = (a ? getalbeeld(a, 'k') : '') + '<span class="vraagbol">?</span>'; kantel(a); }, 1300);
-      return false;
-    });
-    zeg('weeg');
-  }},
-
-  kiek: {naam: 'Kiekeboe', ico: '🎅', kleur: '#d63031', nieuw(v, api) {
-    const m = M(), n = rnd(3, m), h = nulKans() ? (kans(.5) ? 0 : n) : rnd(1, n - 1), z = n - h;
-    v.innerHTML = `<p class="opdr">Kijk goed! Er zijn <b>${n}</b> sneeuwballen.</p><div class="grootGetal">${n}</div><div class="kiek">${getalbeeld(n, 'g')}</div>`;
-    zeg('kiek1');
-    v.style.pointerEvents = 'none';
-    setTimeout(() => {
-      if (!v.isConnected || api.weg()) return;
-      v.style.pointerEvents = '';
-      v.innerHTML = `<p class="opdr">Hoeveel zitten er onder de muts?</p><div class="grootGetal">${n}</div>
-        <div class="kiek">${z ? getalbeeld(z, 'g') : ''}<div class="muts"><div class="drh"></div><div class="rand"></div><div class="bol"></div><b>?</b></div></div>`;
-      zeg('kiek2');
-      toetsen(v, i => { if (i === h) { v.querySelector('.muts b').textContent = h; api.goed(); return true; } api.fout(); return false; });
-    }, 2600);
-  }},
-
-  winkel: {naam: 'Winkeltje', ico: '🛍️', kleur: '#e67e22', nieuw(v, api) {
-    const m = M(), p = rnd(2, m), ding = schud(['🧸', '🚂', '🎈', '🪀', '🍭', '🧁', '🛷', '🧤', '⛸️', '🎨', '🪁', '🦖'])[0];
-    const munten = m >= 7 ? [1, 2, 5] : [1, 2];
-    v.innerHTML = `<div class="prijs"><span class="ding">${ding}</span><span class="label">${p} €</span></div>
-      <p class="opdr">Betaal ${p} euro.</p><div class="toog" id="toog"></div><div class="beurs" id="beurs"></div><button class="betaal" id="betaal">Betalen</button>`;
-    const toog = v.querySelector('#toog'), beurs = v.querySelector('#beurs');
-    const munt = w => el(`<button class="munt ${w === 2 ? 'twee' : w === 5 ? 'vijf' : ''}" data-w="${w}">${w} €</button>`);
-    munten.forEach(w => { const b = munt(w); b.onclick = () => { if (toog.children.length >= 10) return; const t = munt(w); t.onclick = () => t.remove(); toog.appendChild(t); toon([700], .05); }; beurs.appendChild(b); });
-    v.querySelector('#betaal').onclick = () => {
-      const som = [...toog.children].reduce((s, c) => s + +c.dataset.w, 0);
-      if (som === p) { api.goed(); return; }
-      toog.classList.remove('schud'); void toog.offsetWidth; toog.classList.add('schud'); api.fout(som < p ? 'tewe' : 'teveel');
-    };
-    zeg('winkel');
-  }},
-
-  ballon: {naam: 'Ballonnen', ico: '🎈', kleur: '#e84393', nieuw(v, api) {
-    const m = M(), d = kans(.6) ? m : rnd(Math.min(4, m), m);
-    const a = nulKans() ? 0 : rnd(1, d - 1);
-    let getallen = [a, d - a]; while (getallen.length < 6) getallen.push(rnd(1, d - 1));
-    getallen = schud(getallen);
-    v.innerHTML = `<p class="opdr">Knal 2 ballonnen die samen <b>${d}</b> zijn!</p><div class="doel">${d}</div><div class="lucht" id="lucht"></div>`;
-    const lucht = v.querySelector('#lucht'), kl = ['#e74c3c', '#3498db', '#27ae60', '#9b59b6', '#e67e22', '#e84393'];
-    let gekozen = null;
-    getallen.forEach((g, i) => {
-      const b = el(`<button class="ballon">${g}</button>`); b.style.background = kl[i];
-      b.style.left = `calc(${(i % 3) * 33 + 4}% + ${rnd(-4, 4)}px)`; b.style.top = (Math.floor(i / 3) * 150 + rnd(0, 30)) + 'px'; b.style.animationDelay = (-Math.random() * 3) + 's';
-      b.onclick = () => {
-        if (b === gekozen) { b.classList.remove('kies'); gekozen = null; return; }
-        if (!gekozen) { gekozen = b; b.classList.add('kies'); toon([600], .06); return; }
-        const g1 = +gekozen.textContent, eerste = gekozen; gekozen = null; eerste.classList.remove('kies');
-        if (g1 + g === d) { eerste.classList.add('knal'); b.classList.add('knal'); toon([900, 300], .08); api.goed(); }
-        else { [eerste, b].forEach(x => { x.classList.remove('schud'); void x.offsetWidth; x.classList.add('schud'); }); api.fout(); }
-      };
-      lucht.appendChild(b);
-    });
-    zeg('ballon', 'n' + d);
-  }},
-
-  rek: {naam: 'Rekenrek', ico: '🧮', kleur: '#c0392b', nieuw(v, api) {
-    const m = M(), schuif = kans(.55), t = nulKans() && !schuif ? 0 : rnd(1, m);
-    let links = schuif ? 0 : t;
-    v.innerHTML = `<p class="opdr">${schuif ? `Schuif <b>${t}</b> kralen naar links.` : 'Hoeveel kralen staan er links?'}</p>
-      ${schuif ? `<div class="grootGetal">${t}</div>` : ''}<div class="rek"><div class="kader"></div><div class="stang"></div></div>`;
-    const rek = v.querySelector('.rek'), kralen = [];
-    for (let i = 0; i < 10; i++) { const k = el(`<button class="kraal ${i < 5 ? 'r' : 'w'}"></button>`); rek.appendChild(k); kralen.push(k); }
-    const teken = () => kralen.forEach((k, i) => k.style.left = i < links ? (i * 9) + '%' : (100 - (10 - i) * 9) + '%');
-    teken();
-    if (schuif) {
-      kralen.forEach((k, i) => k.onclick = () => { links = i < links ? i : i + 1; teken(); toon([400 + links * 30], .05); });
-      const b = el('<button class="klaar">Klaar ✓</button>'); v.appendChild(b);
-      b.onclick = () => { if (links === t) api.goed(); else api.fout(links < t ? 'tewe' : 'teveel'); };
-      zeg('rekschuif', 'n' + t);
-    } else {
-      toetsen(v, i => { if (i === t) { api.goed(); return true; } api.fout(); return false; });
-      zeg('rektel');
-    }
-  }},
-
-  kroko: {naam: 'Krokodil', ico: '🐊', kleur: '#16a085', nieuw(v, api) {
-    const m = M(), a = nulKans() ? 0 : rnd(1, m); let b = kans(.2) ? a : rnd(1, m); if (b === a && kans(.5)) b = rnd(1, m);
-    const soort = rnd(0, 2), toonAls = (x, i) => soort === 0 || (soort === 2 && i === 1) ? `<span>${x}</span>` : getalbeeld(x, 'k');
-    v.innerHTML = `<p class="opdr">De krokodil eet het grootste!</p>
-      <div class="kroko"><button class="kaart" data-k="l">${toonAls(a, 0)}</button><div class="krok" id="krok">🐊</div><button class="kaart" data-k="r">${toonAls(b, 1)}</button></div>
-      <button class="isgelijk">is gelijk aan =</button>`;
-    const krok = v.querySelector('#krok');
-    const klaar = (tek, sp) => { krok.textContent = tek; krok.style.fontSize = '60px'; krok.style.fontWeight = '900'; if (sp) sp.classList.add('ok'); api.goed(); };
-    v.querySelectorAll('.kaart').forEach(k => k.onclick = () => {
-      const l = k.dataset.k === 'l';
-      if (a !== b && (l ? a > b : b > a)) klaar(l ? '>' : '<', k); else { k.classList.remove('schud'); void k.offsetWidth; k.classList.add('schud'); api.fout(); }
-    });
-    v.querySelector('.isgelijk').onclick = () => { if (a === b) klaar('='); else api.fout(); };
-    zeg('kroko');
-  }},
-
-  buur: {naam: 'Buurgetallen', ico: '🏘️', kleur: '#2980b9', nieuw(v, api) {
-    const m = M(), t = rnd(0, 2); let html, ant, zin;
-    if (t === 0) { const n = nulKans() ? 0 : rnd(1, m - 1); ant = n + 1; html = `<div class="rijtje"><span>${n}</span><span class="q">?</span></div>`; zin = 'buurna'; }
-    else if (t === 1) { const n = nulKans() ? 1 : rnd(2, m); ant = n - 1; html = `<div class="rijtje"><span class="q">?</span><span>${n}</span></div>`; zin = 'buurvoor'; }
-    else { const stap = m >= 8 && kans(.3) ? 2 : 1, terug = kans(.3), len = 4, max0 = m - stap * (len - 1);
-      let s = rnd(stap === 2 ? 0 : 1, Math.max(stap === 2 ? 0 : 1, max0)); let rij = [...Array(len)].map((_, i) => s + i * stap); if (terug) rij.reverse();
-      const gat = rnd(0, len - 1); ant = rij[gat]; html = `<div class="rijtje">${rij.map((x, i) => i === gat ? '<span class="q">?</span>' : `<span>${x}</span>`).join('')}</div>`; zin = 'buurrij'; }
-    v.innerHTML = `<p class="opdr">${{buurna: 'Welk getal komt net <b>na</b>?', buurvoor: 'Welk getal komt net <b>voor</b>?', buurrij: 'Welk getal ontbreekt?'}[zin]}</p>${html}`;
-    toetsen(v, i => { if (i === ant) { v.querySelector('.q').textContent = ant; api.goed(); return true; } api.fout(); return false; });
-    zeg(zin);
-  }},
-
-  memory: {naam: 'Memory', ico: '🃏', kleur: '#6c5ce7', aantal: 2, nieuw(v, api) {
-    const m = M(), soort = kans(.5) ? 'beeld' : 'som', paren = [];
-    const waarden = schud([...Array(m)].map((_, i) => i + 1)).slice(0, 4);
-    waarden.forEach(w => { if (soort === 'beeld') paren.push([`<b style="font-size:34px">${w}</b>`, getalbeeld(w, 'k')]);
-      else { const a = w > 1 ? rnd(1, w - 1) : (kans(.5) ? 0 : 1); paren.push([`<b style="font-size:34px">${w}</b>`, `<b style="font-size:20px">${a}+${w - a}</b>`]); } });
-    const kaarten = schud(paren.flatMap((p, i) => [{i, h: p[0]}, {i, h: p[1]}]));
-    v.innerHTML = `<p class="opdr">${soort === 'beeld' ? 'Zoek het getal bij het getalbeeld.' : 'Zoek de som bij de uitkomst.'}</p><div class="mem"></div>`;
-    const raster = v.querySelector('.mem'); let open = [], gevonden = 0, slot = false;
-    kaarten.forEach(k => { const b = el('<button class="mk">❄️</button>'); b.onclick = () => {
-      if (slot || b.classList.contains('open')) return;
-      b.classList.add('open'); b.innerHTML = k.h; open.push([b, k]); toon([650], .05);
-      if (open.length < 2) return;
-      const [[b1, k1], [b2, k2]] = open; open = [];
-      if (k1.i === k2.i) { gevonden++; toon([800, 1000], .08); setTimeout(() => { b1.classList.add('weg'); b2.classList.add('weg'); }, 500); if (gevonden === 4) api.goed(); }
-      else { slot = true; setTimeout(() => { [b1, b2].forEach(x => { x.classList.remove('open'); x.innerHTML = '❄️'; }); slot = false; }, 1100); }
-    }; raster.appendChild(b); });
-    zeg('memory');
-  }},
-
-  bord: {naam: 'Bordspel', ico: '🎲', kleur: '#9b59b6', aantal: 1, nieuw(v, api) {
-    const N = 12; let ik = 0, vos = 0;
-    v.innerHTML = `<p class="opdr">Race tegen de vos! 🐧 tegen 🦊</p><div class="bord" id="bord"></div><div id="actie" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;flex:1"></div>`;
-    const bord = v.querySelector('#bord'), actie = v.querySelector('#actie');
-    for (let i = 0; i <= N; i++) bord.appendChild(el(`<div class="vak ${i === N ? 'fin' : ''}">${i === 0 ? 'start' : i === N ? '🏁' : i}</div>`));
-    const teken = () => { bord.querySelectorAll('.pion').forEach(p => p.remove()); bord.children[Math.min(ik, N)].appendChild(el('<span class="pion ik">🐧</span>')); bord.children[Math.min(vos, N)].appendChild(el('<span class="pion vos">🦊</span>')); };
-    const steen = d => `<span class="dsteen">${[...Array(9)].map((_, i) => `<i class="${({1: [4], 2: [0, 8], 3: [0, 4, 8]})[d].includes(i) ? 'v' : ''}"></i>`).join('')}</span>`;
-    const beurt = () => {
-      actie.innerHTML = ''; const b = el('<button class="dobbel">🎲 Gooi!</button>'); actie.appendChild(b); zeg('bord');
-      b.onclick = () => {
-        const d = rnd(1, 3), q = willekeurigeVraag(); toon([500, 600], .05);
-        actie.innerHTML = `<div style="font-weight:800">Je gooide ${steen(d)}</div><div class="som">${q.html}</div>`; zeg('bordvraag');
-        toetsen(actie, i => { if (i !== q.ant) { api.fout(); return false; } zet(d); return true; });
-      };
-    };
-    const zet = async d => {
-          api.punt(); actie.style.pointerEvents = 'none';
-          for (let s = 0; s < d && ik < N; s++) { ik++; teken(); toon([600 + ik * 20], .06); await wacht(280); }
-          if (ik >= N) return einde(true);
-          await wacht(400); const dv = rnd(1, 2);
-          actie.innerHTML = `<div style="font-weight:800">De vos gooit ${steen(dv)}</div>`;
-          await wacht(700);
-          for (let s = 0; s < dv && vos < N; s++) { vos++; teken(); toon([300], .05); await wacht(300); }
-          if (vos >= N) return einde(false);
-          actie.style.pointerEvents = ''; beurt();
-    };
-    const einde = w => { actie.style.pointerEvents = ''; actie.innerHTML = `<div class="midden"><div style="font-size:70px">${w ? '🏆' : '🦊'}</div><h2>${w ? 'Gewonnen!' : 'Net niet!'}</h2></div>`;
-      zeg(w ? 'bordwin' : 'bordverlies'); setTimeout(() => api.goed(true), 2200); };
-    teken(); beurt();
-  }},
-
-  verhaal: {naam: 'Verhaaltjes', ico: '📖', kleur: '#d35400', nieuw(v, api) {
-    const m = M(); let lijst = VERHALEN.map((x, i) => ({...x, i})).filter(x => Math.max(x.a, x.op === '+' ? x.a + x.b : 0) <= m);
-    if (S.nul < 0.05) lijst = lijst.filter(x => !(x.op === '-' && x.a === x.b)) ;
-    if (!lijst.length) lijst = VERHALEN.map((x, i) => ({...x, i})).slice(0, 1);
-    api.st.vh = api.st.vh || []; let keuze = lijst.filter(x => !api.st.vh.includes(x.i)); if (!keuze.length) { api.st.vh = []; keuze = lijst; }
-    const h = keuze[rnd(0, keuze.length - 1)]; api.st.vh.push(h.i);
-    const ant = h.op === '+' ? h.a + h.b : h.a - h.b;
-    v.innerHTML = `<div class="verhaalIco">${h.ico}</div><p class="verhaalTekst">${h.t.replace(/(\d+)/g, '<b>$1</b>')}</p>`;
-    toetsen(v, i => { if (i === ant) { v.querySelector('.verhaalTekst').insertAdjacentHTML('afterend', `<div class="som">${h.a} ${h.op === '+' ? '+' : '−'} ${h.b} = ${ant}</div>`); api.goed(); return true; } api.fout(); return false; }, 0, Math.max(m, ant));
-    zeg('verhaal' + h.i);
-  }},
 };
 const VOLGORDE = Object.keys(SPELLEN);
 
@@ -835,6 +538,10 @@ const VOLGORDE = Object.keys(SPELLEN);
 const RONDE = ['huis', 'sommen', 'raster', 'sommen', 'familie', 'tba', 'huis3', 'race'];
 function maakTocht() {
   S.tocht = {rondes: [...Array(S.rondes)].map(() => [...RONDE]), r: 0, s: 0, o: 0, f: 0, sterren: []}; bewaar();
+}
+// Oude bewaarde rondes (met spelletjes die er niet meer zijn) omzetten naar de huidige ronde; de ronde waar hij zat blijft.
+if (S.tocht && !(S.tocht.rondes || []).every(r => r.join() === RONDE.join())) {
+  const r = Math.min(S.tocht.r || 0, S.rondes - 1); maakTocht(); S.tocht.r = r; bewaar();
 }
 let huidig = null; // {key, o, f, los}
 function aantalVan(key) { return SPELLEN[key].aantal || S.opg; }
@@ -951,8 +658,7 @@ function toonHome() {
   const menu = $('#menu'); menu.innerHTML = '';
   const tegel = k => { const s = SPELLEN[k], b = el(`<button class="tegel" style="background:${s.kleur}"><span class="ico">${s.ico}</span>${s.naam}</button>`); b.onclick = () => startLos(k); menu.appendChild(b); };
   const eigen = [...new Set(RONDE)]; eigen.forEach(tegel);
-  menu.appendChild(el('<div class="kop" style="grid-column:1/-1;margin-top:10px">Extra spelletjes</div>'));
-  VOLGORDE.filter(k => !eigen.includes(k)).forEach(tegel);
+
 }
 $('#speel').onclick = () => { if (!S.tocht || (S.tocht.r === 0 && S.tocht.s === 0 && S.tocht.o === 0)) zeg('welkom'); startTocht(); };
 $('#naarVerz').onclick = () => { toonVerz(); ga('verzameling'); };

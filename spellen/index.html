@@ -63,8 +63,8 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .taakKop{display:flex;gap:12px;align-items:center}.taakKop .cad{font-size:46px;animation:wiebel 1.6s infinite}
 .taakKop b{display:block;font-size:20px}.taakKop small{display:block;font-size:14px;opacity:.8;margin:2px 0 6px}
 .balk8{display:block;height:14px;border-radius:7px;background:#eef1fb;overflow:hidden}.balk8 span{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,#f5b700);border-radius:7px;transition:width .5s}
-.rondeBol{display:flex;justify-content:center;gap:5px;margin:12px 0;flex-wrap:wrap}
-.rondeBol i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#eef1fb;position:relative}
+.rondeBol{display:flex;justify-content:center;gap:4px;margin:12px 0}
+.rondeBol i{font-style:normal;width:min(36px,10vw);height:min(36px,10vw);flex:none;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#eef1fb;position:relative}
 .rondeBol i:not(.ok){filter:grayscale(1);opacity:.5}
 .rondeBol i.ok{background:#dff7e8}.rondeBol i.ok::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:var(--groen);color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center}
 .taak .groteKnop{margin-top:4px;text-align:center}
@@ -174,6 +174,10 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .grafiek .dg span{opacity:.6;margin-top:2px}
 .leg{display:flex;gap:12px;font-size:12px;margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 .tabel{width:100%;border-collapse:collapse;font-size:14px}.tabel td{padding:6px 4px;border-bottom:1px solid #eee}.tabel td:not(:first-child){text-align:right;white-space:nowrap}
+@media (max-width:380px){.tabel{font-size:12px}.tabel td{padding:5px 2px}.pil{min-width:36px;padding:2px 3px}}
+.inst{overflow-x:auto}
+@media (max-height:700px){.vloer span{height:40px;font-size:26px}.dak{height:62px}.dak span{font-size:26px}.toetsen button{height:46px;font-size:22px}
+  .tek{gap:8px;padding:6px}.tekeningen{gap:6px}.opdr{font-size:18px}#spelNaam{font-size:20px}}
 .pil{display:inline-block;min-width:44px;text-align:center;border-radius:10px;padding:2px 6px;font-weight:800;color:#fff}
 .groen{background:#2ecc71}.oranje{background:#f39c12}.roodp{background:#e74c3c}.grijs{background:#c9d0ea;color:#556}
 .klaarBanner{border:4px solid var(--groen);background:#effcf4}
@@ -470,7 +474,7 @@ const SPELLEN = {
       vak.forEach((x, j) => x.onclick = () => zet(j)); zet(0);
       const pad = stap.querySelector('#pad'), tot = Math.max(m, plus ? s.c : s.a);
       [...[...Array(tot + 1)].map((_, i) => String(i)), '+', '−'].forEach(t => { const b = el(`<button class="${t === '+' || t === '−' ? 'opk' : ''}">${t}</button>`);
-        b.onclick = () => { const isOp = t === '+' || t === '−'; if ((act === 1) !== isOp) { zet(isOp ? 1 : vak.findIndex((x, j) => j !== 1 && !x.textContent) ?? 0); if ((act === 1) !== isOp) return; }
+        b.onclick = () => { const isOp = t === '+' || t === '−'; if ((act === 1) !== isOp) { { const j = isOp ? 1 : vak.findIndex((x, j) => j !== 1 && !x.textContent); if (j < 0) return; zet(j); } if ((act === 1) !== isOp) return; }
           vak[act].textContent = t; toon([650], .04);
           const leeg = vak.findIndex(x => !x.textContent); if (leeg >= 0) { zet(leeg); return; }
           const [x, o, y, z] = vak.map(q => q.textContent), X = +x, Y = +y, Z = +z;
@@ -695,7 +699,7 @@ function dierVerdiend() {
 function tussen(html) { $('#tussenInh').innerHTML = html; ga('tussen'); }
 
 /* ================= schermen ================= */
-function ga(id) { document.querySelectorAll('.scherm').forEach(s => s.classList.toggle('actief', s.id === id)); window.scrollTo(0, 0); if (id === 'home') toonHome(); if (id === 'instellingen') toonInst(); }
+function ga(id) { document.querySelectorAll('.confetti').forEach(c => c.remove()); document.querySelectorAll('.scherm').forEach(s => s.classList.toggle('actief', s.id === id)); window.scrollTo(0, 0); if (id === 'home') toonHome(); if (id === 'instellingen') toonInst(); }
 document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => ga('home'));
 
 function toonTot() {

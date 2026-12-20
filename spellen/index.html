@@ -470,8 +470,9 @@ const SPELLEN = {
   raster: {naam: 'Samen maken', ico: '🖼️', kleur: '#16a085', aantal: 1, nieuw(v, api) {
     const d = M(), K = 4, R = 5, raster = [];
     // Elke rij bestaat uit stukjes naast elkaar die samen d zijn, zodat er altijd oplossingen zijn.
-    for (let r = 0; r < R; r++) { const rij = []; while (rij.length < K) { const plaats = K - rij.length, len = Math.min(plaats, rnd(1, Math.min(3, d)));
-        if (len === 1) { rij.push(d); continue; } let rest = d; const stuk = [];
+    // Altijd minstens 2 vakjes samen: geen vakje is zelf al het doelgetal.
+    for (let r = 0; r < R; r++) { const rij = [];
+      for (const len of d >= 4 && kans(.3) ? [4] : [2, 2]) { let rest = d; const stuk = [];
         for (let j = 0; j < len - 1; j++) { const x = rnd(1, rest - (len - 1 - j)); stuk.push(x); rest -= x; } stuk.push(rest); rij.push(...schud(stuk)); }
       raster.push(rij); }
     const groepen = raster.reduce((t, rij) => { let n = 0, s = 0; rij.forEach(x => { s += x; if (s === d) { n++; s = 0; } }); return t + n; }, 0);

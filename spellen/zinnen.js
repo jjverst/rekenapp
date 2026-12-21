@@ -31,19 +31,29 @@ const ZIN = {
   ...Object.fromEntries([...Array(21)].map((_, i) => ['n' + i, String(i)]))
 };
 /* Verhaaltjessommen met T (tekening), B (bewerking), A (antwoord). {a} en {b} worden ingevuld volgens 'tot hoeveel'. */
+/* Verhaaltjes T-B-A. {a} en {b} zijn de getallen, _ is het antwoord.
+   [enkelvoud|meervoud:a] kiest het woord volgens het getal a, b of c (c = antwoord): 1 kind, 2 kinderen. */
 const TBA = [
-  {op: '-', ico: '🥤', t: 'Er staan {a} drankjes klaar. Krok zwaait er tegen met zijn staart en er vallen {b} glazen op de grond. Hoeveel glazen staan er nog recht?', ant: 'Er staan nog _ glazen recht.'},
-  {op: '-', ico: '🍎', t: 'In de boom hangen {a} appels. De wind blaast er {b} af. Hoeveel appels hangen er nog in de boom?', ant: 'Er hangen nog _ appels in de boom.'},
-  {op: '+', ico: '🔵', t: 'Zoem heeft {a} knikkers. Hij wint er nog {b} bij. Hoeveel knikkers heeft Zoem nu?', ant: 'Zoem heeft nu _ knikkers.'},
-  {op: '-', ico: '🦆', t: 'Er zwemmen {a} eendjes in de vijver. {b} eendjes waggelen eruit. Hoeveel eendjes zwemmen er nog in de vijver?', ant: 'Er zwemmen nog _ eendjes in de vijver.'},
-  {op: '+', ico: '🍪', t: 'Op het bord liggen {a} koekjes. Mama legt er nog {b} bij. Hoeveel koekjes liggen er nu op het bord?', ant: 'Er liggen nu _ koekjes op het bord.'},
-  {op: '-', ico: '🎈', t: 'Bruine Beer heeft {a} ballonnen. Er vliegen er {b} weg. Hoeveel ballonnen heeft Bruine Beer nog?', ant: 'Bruine Beer heeft nog _ ballonnen.'},
-  {op: '+', ico: '🚌', t: 'In de bus zitten {a} kinderen. Aan de halte stappen er nog {b} kinderen in. Hoeveel kinderen zitten er nu in de bus?', ant: 'Er zitten nu _ kinderen in de bus.'},
-  {op: '-', ico: '🎂', t: 'Er branden {a} kaarsjes op de taart. Lotte blaast er {b} uit. Hoeveel kaarsjes branden er nog?', ant: 'Er branden nog _ kaarsjes.'},
-  {op: '+', ico: '🐴', t: 'In de stal staan {a} paarden. De boer brengt er nog {b} paarden bij. Hoeveel paarden staan er nu in de stal?', ant: 'Er staan nu _ paarden in de stal.'},
-  {op: '-', ico: '✏️', t: 'In de doos zitten {a} kleurpotloden. Sam neemt er {b} uit. Hoeveel potloden zitten er nog in de doos?', ant: 'Er zitten nog _ potloden in de doos.'},
-  {op: '+', ico: '🐦', t: 'Op de tak zitten {a} vogeltjes. Er komen er nog {b} bij. Hoeveel vogeltjes zitten er nu op de tak?', ant: 'Er zitten nu _ vogeltjes op de tak.'},
+  {op: '-', ico: '🥤', t: 'Er [staat|staan:a] {a} [drankje|drankjes:a] klaar. Krok zwaait er tegen met zijn staart en er [valt|vallen:b] {b} [glas|glazen:b] op de grond. Hoeveel glazen staan er nog recht?', ant: 'Er [staat|staan:c] nog _ [glas|glazen:c] recht.'},
+  {op: '-', ico: '🍎', t: 'In de boom [hangt|hangen:a] {a} [appel|appels:a]. De wind blaast er {b} af. Hoeveel appels hangen er nog in de boom?', ant: 'Er [hangt|hangen:c] nog _ [appel|appels:c] in de boom.'},
+  {op: '+', ico: '🔵', t: 'Zoem heeft {a} [knikker|knikkers:a]. Hij wint er nog {b} bij. Hoeveel knikkers heeft Zoem nu?', ant: 'Zoem heeft nu _ [knikker|knikkers:c].'},
+  {op: '-', ico: '🦆', t: '[Er zwemt|Er zwemmen:a] {a} [eendje|eendjes:a] in de vijver. {b} [eendje waggelt|eendjes waggelen:b] eruit. Hoeveel eendjes zwemmen er nog in de vijver?', ant: 'Er [zwemt|zwemmen:c] nog _ [eendje|eendjes:c] in de vijver.'},
+  {op: '+', ico: '🍪', t: 'Op het bord [ligt|liggen:a] {a} [koekje|koekjes:a]. Mama legt er nog {b} bij. Hoeveel koekjes liggen er nu op het bord?', ant: 'Er liggen nu _ koekjes op het bord.'},
+  {op: '-', ico: '🎈', t: 'Bruine Beer heeft {a} [ballon|ballonnen:a]. Er [vliegt|vliegen:b] er {b} weg. Hoeveel ballonnen heeft Bruine Beer nog?', ant: 'Bruine Beer heeft nog _ [ballon|ballonnen:c].'},
+  {op: '+', ico: '🚌', t: 'In de bus [zit|zitten:a] {a} [kind|kinderen:a]. Aan de halte [stapt|stappen:b] er nog {b} [kind|kinderen:b] in. Hoeveel kinderen zitten er nu in de bus?', ant: 'Er zitten nu _ kinderen in de bus.'},
+  {op: '-', ico: '🎂', t: 'Er [brandt|branden:a] {a} [kaarsje|kaarsjes:a] op de taart. Lotte blaast er {b} uit. Hoeveel kaarsjes branden er nog?', ant: 'Er [brandt|branden:c] nog _ [kaarsje|kaarsjes:c].'},
+  {op: '+', ico: '🐴', t: 'In de stal [staat|staan:a] {a} [paard|paarden:a]. De boer brengt er nog {b} [paard|paarden:b] bij. Hoeveel paarden staan er nu in de stal?', ant: 'Er staan nu _ paarden in de stal.'},
+  {op: '-', ico: '✏️', t: 'In de doos [zit|zitten:a] {a} [kleurpotlood|kleurpotloden:a]. Sam neemt er {b} uit. Hoeveel potloden zitten er nog in de doos?', ant: 'Er [zit|zitten:c] nog _ [potlood|potloden:c] in de doos.'},
+  {op: '+', ico: '🐦', t: 'Op de tak [zit|zitten:a] {a} [vogeltje|vogeltjes:a]. Er [komt|komen:b] er nog {b} bij. Hoeveel vogeltjes zitten er nu op de tak?', ant: 'Er zitten nu _ vogeltjes op de tak.'},
+  {op: '+', ico: '⛄', t: 'Lies maakt {a} [sneeuwman|sneeuwmannen:a] in de tuin. Haar broer maakt er nog {b} bij. Hoeveel sneeuwmannen staan er nu in de tuin?', ant: 'Er staan nu _ sneeuwmannen in de tuin.'},
+  {op: '+', ico: '🎄', t: 'In de kerstboom [hangt|hangen:a] {a} [kerstbal|kerstballen:a]. Papa hangt er nog {b} bij. Hoeveel kerstballen hangen er nu in de boom?', ant: 'Er hangen nu _ kerstballen in de boom.'},
+  {op: '+', ico: '🐟', t: 'In het aquarium [zwemt|zwemmen:a] {a} [visje|visjes:a]. De juf zet er nog {b} [visje|visjes:b] bij. Hoeveel visjes zwemmen er nu in het aquarium?', ant: 'Er zwemmen nu _ visjes in het aquarium.'},
+  {op: '-', ico: '🍬', t: 'Noor heeft {a} [snoepje|snoepjes:a]. Ze eet er {b} op. Hoeveel snoepjes heeft Noor nog?', ant: 'Noor heeft nog _ [snoepje|snoepjes:c].'},
+  {op: '-', ico: '🐸', t: 'Op het blad [zit|zitten:a] {a} [kikker|kikkers:a]. {b} [kikker springt|kikkers springen:b] in het water. Hoeveel kikkers zitten er nog op het blad?', ant: 'Er [zit|zitten:c] nog _ [kikker|kikkers:c] op het blad.'},
+  {op: '-', ico: '🎁', t: 'Onder de kerstboom [ligt|liggen:a] {a} [cadeautje|cadeautjes:a]. Tom maakt er {b} open. Hoeveel cadeautjes zijn er nog dicht?', ant: 'Er [is|zijn:c] nog _ [cadeautje|cadeautjes:c] dicht.'},
 ];
+/* Vult een verhaaltje in: getallen en enkelvoud/meervoud. */
+function vulTBA(t, s) { return t.replace(/\[([^|\]]*)\|([^:\]]*):([abc])\]/g, (_, een, meer, x) => s[x] === 1 ? een : meer).replace('{a}', s.a).replace('{b}', s.b); }
 Object.assign(ZIN, {
   tbaT: 'Lees het verhaaltje. Tik op de juiste tekening.',
   tbaTfout: 'Kijk nog eens goed. Tel de bolletjes.',
@@ -62,5 +72,5 @@ TBA.forEach((h, i) => {
   let z = 1234 + i * 77; const r = (lo, hi) => { z = (z * 16807) % 2147483647; return lo + z % (hi - lo + 1); };
   h.sets = [];
   for (let n = 3; n <= 10; n++) { if (h.op === '+') { const a = r(1, n - 1); h.sets.push([a, n - a]); } else h.sets.push([n, r(1, n - 1)]); }
-  h.sets.forEach(([a, b]) => ZIN[`tba_${i}_${a}_${b}`] = h.t.replace('{a}', a).replace('{b}', b));
+  h.sets.forEach(([a, b]) => ZIN[`tba_${i}_${a}_${b}`] = vulTBA(h.t, {a, b, c: h.op === '+' ? a + b : a - b}));
 });

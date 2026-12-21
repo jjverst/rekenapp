@@ -131,6 +131,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .vk{background:#eef1fb;border:2px solid #c9d0ea;font-size:30px;font-weight:900;color:var(--ink);transition:opacity .5s,transform .5s}
 .vk.kies{background:var(--goud);color:#3b2a00}
 .vk.weg{opacity:0;transform:scale(.6);pointer-events:none}
+.fotoRaster.vrij{border-color:var(--goud);box-shadow:0 0 0 4px var(--goud),0 0 30px rgba(255,213,74,.6);animation:pop .6s}
 .teller{font-size:24px;font-weight:800;min-height:32px}
 /* rekenfamilie */
 .kaartjes{display:flex;gap:12px}
@@ -600,10 +601,14 @@ const SPELLEN = {
       vakken.forEach((x, j) => x.classList.toggle('kies', sel.includes(j)));
       const s = teller(); toon([500 + s * 30], .05);
       if (s === d) { sel.forEach(j => { vakken[j].classList.remove('kies'); vakken[j].classList.add('weg'); }); weg += sel.length; sel = []; teller(); api.punt(); api.vraag('samen ' + d);
-        if (vakken.every(x => x.classList.contains('weg')) ) { v.querySelector('.opdr').textContent = 'Hoera, de foto is helemaal vrij!'; api.vergeet(); api.goed(true); }
-        else if (!nogMogelijk()) { vakken.forEach(x => x.classList.add('weg')); v.querySelector('.opdr').textContent = 'Hoera, de foto is vrij!'; api.vergeet(); api.goed(true); } }
+        if (vakken.every(x => x.classList.contains('weg')) || !nogMogelijk()) fotoVrij(); }
       else if (s > d) { vakken.forEach(x => x.classList.remove('kies')); const fout = sel; sel = []; teller(); fout.forEach(j => { vakken[j].classList.remove('schud'); void vakken[j].offsetWidth; vakken[j].classList.add('schud'); }); api.fout('teveel'); }
     });
+    // Foto vrij: blijft staan tot hij zelf op 'Verder' tikt
+    function fotoVrij() { vakken.forEach(x => x.classList.add('weg')); api.vergeet();
+      v.querySelector('.opdr').textContent = 'Hoera, de foto is vrij! 🎉'; v.querySelector('.fotoRaster').classList.add('vrij'); feest();
+      const t = v.querySelector('#teller'); t.innerHTML = '<button class="groteKnop" id="fotoVerder">Verder ▶</button>';
+      t.querySelector('#fotoVerder').onclick = () => api.goed(true); }
     // Zijn er nog groepjes te vinden met de overgebleven vakjes?
     function nogMogelijk() { const w = raster.flat(), vrij = i => !vakken[i].classList.contains('weg');
       for (let i = 0; i < w.length; i++) for (const [dr, dc] of [[0, 1], [1, 0]]) { let r = Math.floor(i / K), c = i % K, s = 0;

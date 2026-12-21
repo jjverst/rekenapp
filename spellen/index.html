@@ -23,7 +23,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .sneeuw{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .sneeuw i{position:absolute;top:-10px;color:#fff;opacity:.7;animation:valt linear infinite}
 @keyframes valt{to{transform:translateY(110vh) translateX(30px)}}
-.scherm{position:relative;z-index:1;display:none;flex-direction:column;min-height:100vh;min-height:100dvh;padding:10px 14px 22px;max-width:560px;margin:0 auto}
+.scherm{position:relative;z-index:1;display:none;flex-direction:column;min-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:10px 14px 22px;max-width:560px;margin:0 auto}
 .scherm.actief{display:flex}
 .balk{display:flex;align-items:center;gap:8px;min-height:50px;margin-bottom:8px}
 .balk h1{flex:1;margin:0;font-size:21px;text-align:center}
@@ -127,7 +127,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .grootSom{font-size:56px;margin:30px 0}
 .gat{display:inline-block;min-width:60px;border-bottom:5px solid var(--goud);text-align:center}.gat.ok{color:#1e9e5a}
 /* samen maken */
-.fotoRaster{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:340px;aspect-ratio:4/5;background-size:cover;background-position:center;border-radius:16px;overflow:hidden;border:3px solid var(--ink)}
+.fotoRaster{display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,340px,(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 300px) * .8);aspect-ratio:4/5;background-size:cover;background-position:center;border-radius:16px;overflow:hidden;border:3px solid var(--ink)}
 .vk{background:#eef1fb;border:2px solid #c9d0ea;font-size:30px;font-weight:900;color:var(--ink);transition:opacity .5s,transform .5s}
 .vk.kies{background:var(--goud);color:#3b2a00}
 .vk.weg{opacity:0;transform:scale(.6);pointer-events:none}
@@ -179,7 +179,7 @@ button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:ma
 .tabel{width:100%;border-collapse:collapse;font-size:14px}.tabel td{padding:6px 4px;border-bottom:1px solid #eee}.tabel td:not(:first-child){text-align:right;white-space:nowrap}
 @media (max-width:380px){.tabel{font-size:12px}.tabel td{padding:5px 2px}.pil{min-width:36px;padding:2px 3px}}
 .inst{overflow-x:auto}
-@media (max-height:700px){.vloer span{height:40px;font-size:26px}.dak{height:62px}.dak span{font-size:26px}.toetsen button{height:46px;font-size:22px}
+@media (max-height:780px){.gk{width:62px;height:62px;font-size:32px}.famRij{padding:2px 8px}.fam{gap:4px}.vloer span{height:40px;font-size:26px}.dak{height:62px}.dak span{font-size:26px}.toetsen button{height:46px;font-size:22px}
   .tek{gap:8px;padding:6px}.tekeningen{gap:6px}.opdr{font-size:18px}#spelNaam{font-size:20px}}
 .pil{display:inline-block;min-width:44px;text-align:center;border-radius:10px;padding:2px 6px;font-weight:800;color:#fff}
 .groen{background:#2ecc71}.oranje{background:#f39c12}.roodp{background:#e74c3c}.grijs{background:#c9d0ea;color:#556}
@@ -621,9 +621,9 @@ const SPELLEN = {
     const m = M(), c = rnd(3, m); let a = rnd(1, c - 1); if (a * 2 === c) a = a > 1 ? a - 1 : a + 1; const b = c - a;
     const getallen = schud([a, b, c]); api.vraag(`familie ${Math.min(a, b)}, ${Math.max(a, b)}, ${c}`);
     const rijen = ['+', '+', '−', '−'];
-    v.innerHTML = `<p class="opdr">Maak 2 plussommen en 2 minsommen met deze getallen.</p>
-      <div class="kaartjes">${getallen.map(x => `<button class="gk">${x}</button>`).join('')}</div>
-      <div class="fam">${rijen.map((op, r) => `<div class="famRij" data-r="${r}"><button class="vakje"></button><b>${op}</b><button class="vakje"></button><b>=</b><button class="vakje"></button></div>`).join('')}</div>`;
+    v.innerHTML = `<p class="opdr">Maak 2 plussommen en 2 minsommen met de getallen onderaan.</p>
+      <div class="fam">${rijen.map((op, r) => `<div class="famRij" data-r="${r}"><button class="vakje"></button><b>${op}</b><button class="vakje"></button><b>=</b><button class="vakje"></button></div>`).join('')}</div>
+      <div class="kaartjes" style="margin-top:auto">${getallen.map(x => `<button class="gk">${x}</button>`).join('')}</div>`;
     const vakjes = [...v.querySelectorAll('.vakje')]; let actief = 0, klaarRijen = [];
     const zet = i => { actief = i; vakjes.forEach((x, j) => x.classList.toggle('actief', j === i)); };
     const volgendeLeeg = () => { const j = vakjes.findIndex((x, j) => !x.textContent && !klaarRijen.includes(Math.floor(j / 3))); zet(j); };
